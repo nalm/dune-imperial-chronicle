@@ -1,0 +1,2208 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>알마나크 엔-아쉬라프 — 듄 제국 연대기 아카이브 | Dune Imperial Chronicle</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <style>
+    /* Scoped Imperial Chronicle Archive Palette (never overriding :root) */
+    .chronicle-app {
+      --parchment: #F5EFE1;
+      --parchment-deep: #EBE1CC;
+      --folio: #FCF9F2;
+      --folio-hover: #F8F2E4;
+      --ink: #241D16;
+      --ink-soft: #4F4336;
+      --ink-muted: #766756;
+      --rule: #D5C6AA;
+      --rule-strong: #B9A37E;
+      --spice: #A86B1C;
+      --spice-soft: #F3E5CA;
+      --ibad: #1B5572;
+      --ibad-soft: #DCEAF1;
+      --crimson: #8B3226;
+      --crimson-soft: #F4DFDC;
+      --bg-plum: #5D3A5E;
+      --bg-plum-soft: #EDE2EE;
+      --expanded: #4F6442;
+      --expanded-soft: #E3EBDD;
+      --adapt: #384F70;
+      --adapt-soft: #E0E7F1;
+
+      background-color: var(--parchment);
+      color: var(--ink);
+      font-family: "Pretendard", "Apple SD Gothic Neo", "Malgun Gothic", "Noto Sans KR", system-ui, -apple-system, sans-serif;
+      min-height: 100vh;
+    }
+
+    .font-serif-editorial {
+      font-family: "Noto Serif KR", "Batang", "AppleMyungjo", Georgia, "Times New Roman", serif;
+    }
+
+    .font-mono-year {
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      font-variant-numeric: tabular-nums;
+    }
+
+    /* Subtle archival paper texture via CSS radial pattern */
+    .archival-bg {
+      background-image:
+        radial-gradient(rgba(120, 92, 52, 0.045) 1px, transparent 0),
+        linear-gradient(180deg, rgba(168, 107, 28, 0.05) 0%, rgba(245, 239, 225, 0) 240px);
+      background-size: 20px 20px, 100% 100%;
+    }
+
+    /* Ornamental double rule */
+    .double-rule-b {
+      border-bottom: 3px double var(--rule-strong);
+    }
+
+    /* Tablist: single row, accessible underline indicator (never color alone) */
+    .chronicle-tablist {
+      display: flex;
+      overflow-x: auto;
+      scrollbar-width: none;
+      scroll-snap-type: inline proximity;
+    }
+    .chronicle-tablist::-webkit-scrollbar {
+      display: none;
+    }
+    .chronicle-tab {
+      position: relative;
+      flex: none;
+      scroll-snap-align: start;
+      white-space: nowrap;
+      color: var(--ink-muted);
+      transition: color 0.15s ease, background-color 0.15s ease;
+    }
+    .chronicle-tab:hover {
+      color: var(--ink);
+      background-color: rgba(168, 107, 28, 0.06);
+    }
+    .chronicle-tab[aria-selected="true"] {
+      color: var(--ink);
+    }
+    .chronicle-tab[aria-selected="true"]::after {
+      content: "";
+      position: absolute;
+      inset: auto 0 0 0;
+      border-block-end: 3px solid var(--spice);
+    }
+
+    /* Native Modal Dialog Archive Drawer (Modern Web Guidance) */
+    dialog.archive-dialog {
+      margin: 0 0 0 auto;
+      padding: 0;
+      width: min(560px, 100vw);
+      max-width: 100vw;
+      height: 100dvh;
+      max-height: 100dvh;
+      border: none;
+      border-left: 1px solid var(--rule-strong);
+      background-color: var(--folio);
+      color: var(--ink);
+      box-shadow: -12px 0 36px rgba(36, 29, 22, 0.2);
+    }
+    dialog.archive-dialog[open] {
+      display: flex;
+      flex-direction: column;
+    }
+    dialog.archive-dialog:modal {
+      overscroll-behavior: contain;
+    }
+    dialog.archive-dialog::backdrop {
+      background: rgba(36, 29, 22, 0.45);
+      backdrop-filter: blur(2px);
+      overflow: hidden;
+      overscroll-behavior: contain;
+    }
+
+    /* Swimlane table sticky header */
+    .swimlane-sticky-col {
+      position: sticky;
+      left: 0;
+      z-index: 10;
+      background-color: var(--folio);
+      box-shadow: 2px 0 6px rgba(36, 29, 22, 0.06);
+    }
+
+    /* Lineage SVG node interactions */
+    .lineage-node {
+      cursor: pointer;
+      transition: transform 0.15s ease;
+    }
+    .lineage-node:focus-visible rect {
+      stroke: var(--ibad);
+      stroke-width: 2.5;
+    }
+    .lineage-node:hover rect {
+      filter: brightness(0.97);
+    }
+
+    /* Custom subtle scrollbars */
+    .thin-scroll {
+      scrollbar-width: thin;
+      scrollbar-color: var(--rule-strong) transparent;
+    }
+
+    /* Time gap hatched divider */
+    .time-gap-band {
+      background-image: repeating-linear-gradient(
+        -45deg,
+        rgba(185, 163, 126, 0.12),
+        rgba(185, 163, 126, 0.12) 6px,
+        transparent 6px,
+        transparent 12px
+      );
+    }
+  </style>
+</head>
+<body class="m-0 p-0 antialiased">
+  <div class="chronicle-app archival-bg" id="app-root">
+    <!-- Archival Masthead -->
+    <header class="border-b border-[#D5C6AA] bg-[#FCF9F2]/90">
+      <div class="max-w-7xl mx-auto px-4 sm:px-6 pt-5 pb-4">
+        <div class="flex flex-col md:flex-row md:items-end justify-between gap-4">
+          <div class="space-y-1.5 min-w-0">
+            <div class="flex items-center gap-2 text-xs tracking-widest uppercase text-[#A86B1C] font-semibold">
+              <svg class="w-4 h-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true">
+                <circle cx="12" cy="12" r="9" />
+                <path d="M12 3v18M3 12h18M6.5 6.5l11 11M17.5 6.5l-11 11" opacity="0.45" />
+                <circle cx="12" cy="12" r="3" fill="currentColor" />
+              </svg>
+              <span>ALMANAK EN-ASHRAF · IMPERIAL CHRONICLE ARCHIVE</span>
+            </div>
+            <h1 class="font-serif-editorial text-2xl sm:text-3xl font-bold tracking-tight text-[#241D16]">
+              듄 제국 연대기 <span class="text-base sm:text-lg font-normal text-[#766756] ml-1">The Dune Chronicle</span>
+            </h1>
+            <p class="text-xs sm:text-sm text-[#625444] max-w-2xl leading-relaxed">
+              우주 길드 창립(1 AG)을 기점으로 <span class="font-mono-year font-semibold text-[#241D16]">11,200 BG ~ 15,264 AG</span>에 걸친 인류 2만 6천 년의 대서사.
+              프랭크 허버트 원작 6부작을 중심축으로 확장 세계관과 영상화 작품을 한눈에 비교·탐색합니다.
+            </p>
+          </div>
+          <blockquote class="hidden lg:block max-w-xs border-l-2 border-[#A86B1C] pl-3 py-0.5 text-xs italic font-serif-editorial text-[#5C4E3E]">
+            “시작은 가장 섬세한 균형을 요하는 시간이다.”<br />
+            <span class="not-italic text-[#766756] font-sans">— 공주 이룰란, 《무아딥 매뉴얼》</span>
+          </blockquote>
+        </div>
+      </div>
+    </header>
+
+    <!-- Sticky Command & Filter Bar -->
+    <div class="sticky top-0 z-30 bg-[#F5EFE1]/95 backdrop-blur border-b border-[#D5C6AA]">
+      <div class="max-w-7xl mx-auto px-4 sm:px-6">
+        <!-- Row 1: Layer Toggles & Global Search -->
+        <div class="py-2.5 flex flex-col sm:flex-row sm:items-center justify-between gap-2.5 border-b border-[#E3D7BF]">
+          <div class="flex flex-wrap items-center gap-1.5" role="group" aria-label="세계관 레이어 필터">
+            <span class="text-xs font-semibold text-[#766756] mr-1">수록 레이어:</span>
+            <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded text-xs font-medium bg-[#A86B1C] text-[#FCF9F2] border border-[#8E5814]">
+              <span class="w-1.5 h-1.5 rounded-full bg-[#FCF9F2]"></span>
+              원작 6부작 (정사)
+              <span id="count-core" class="font-mono-year text-[11px] opacity-90"></span>
+            </span>
+            <button type="button" id="toggle-expanded" aria-pressed="false"
+              class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded text-xs font-medium border transition-colors cursor-pointer bg-[#FCF9F2] text-[#4F6442] border-[#B8C6AE] hover:bg-[#E3EBDD]">
+              <span class="w-1.5 h-1.5 rounded-full bg-[#4F6442]"></span>
+              <span>+ 확장 세계관 (17권)</span>
+              <span id="count-expanded" class="font-mono-year text-[11px] opacity-80"></span>
+            </button>
+            <button type="button" id="toggle-adaptation" aria-pressed="false"
+              class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded text-xs font-medium border transition-colors cursor-pointer bg-[#FCF9F2] text-[#384F70] border-[#B4C2D6] hover:bg-[#E0E7F1]">
+              <span class="w-1.5 h-1.5 rounded-full bg-[#384F70]"></span>
+              <span>+ 영화·드라마</span>
+              <span id="count-adaptation" class="font-mono-year text-[11px] opacity-80"></span>
+            </button>
+          </div>
+
+          <!-- Search Box -->
+          <div class="relative w-full sm:w-64">
+            <label for="global-search" class="sr-only">연대기, 인물, 행성, 용어 검색</label>
+            <svg class="w-3.5 h-3.5 text-[#766756] absolute left-2.5 top-1/2 -translate-y-1/2 pointer-events-none" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+              <circle cx="11" cy="11" r="8" /><path d="m21 21-4.35-4.35" />
+            </svg>
+            <input id="global-search" type="search" placeholder="사건, 인물, 행성, 용어 검색..."
+              class="w-full pl-8 pr-3 py-1.5 text-xs bg-[#FCF9F2] border border-[#C9B99B] rounded text-[#241D16] placeholder-[#8A7B69] focus:outline-none focus:border-[#1B5572] focus:ring-1 focus:ring-[#1B5572]" />
+          </div>
+        </div>
+
+        <!-- Row 2: Main View Tabs (Accessible Tablist) -->
+        <div class="chronicle-tablist -mb-px" role="tablist" aria-label="아카이브 보기 모드">
+          <button type="button" role="tab" id="tab-timeline" aria-selected="true" tabindex="0" data-view="timeline"
+            class="chronicle-tab px-3.5 py-2.5 text-xs sm:text-sm font-semibold cursor-pointer">
+            Ⅰ. 연대기 타임라인 <span class="hidden md:inline text-[11px] font-normal opacity-75">Chronicle</span>
+          </button>
+          <button type="button" role="tab" id="tab-factions" aria-selected="false" tabindex="-1" data-view="factions"
+            class="chronicle-tab px-3.5 py-2.5 text-xs sm:text-sm font-semibold cursor-pointer">
+            Ⅱ. 세력·가문 흥망 <span class="hidden md:inline text-[11px] font-normal opacity-75">Factions</span>
+          </button>
+          <button type="button" role="tab" id="tab-lineage" aria-selected="false" tabindex="-1" data-view="lineage"
+            class="chronicle-tab px-3.5 py-2.5 text-xs sm:text-sm font-semibold cursor-pointer">
+            Ⅲ. 가계도 &amp; 사전 <span class="hidden md:inline text-[11px] font-normal opacity-75">Lineage &amp; Glossary</span>
+          </button>
+          <button type="button" role="tab" id="tab-canon" aria-selected="false" tabindex="-1" data-view="canon"
+            class="chronicle-tab px-3.5 py-2.5 text-xs sm:text-sm font-semibold cursor-pointer">
+            Ⅳ. 정사 차이 비교 <span class="hidden md:inline text-[11px] font-normal opacity-75">Canon Notes</span>
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Main Workspace -->
+    <main class="max-w-7xl mx-auto px-4 sm:px-6 py-6">
+      <!-- PANEL 1: TIMELINE -->
+      <section role="tabpanel" id="panel-timeline" aria-labelledby="tab-timeline">
+        <div class="space-y-5">
+          <!-- Era Minimap + View Density Controls -->
+          <div class="bg-[#FCF9F2] border border-[#D5C6AA] rounded-lg p-3.5 sm:p-4 space-y-3">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <div class="flex items-center gap-2">
+                <h2 class="font-serif-editorial text-sm font-bold text-[#241D16]">8대 시대 항법도 <span class="font-normal text-xs text-[#766756]">Era Navigator (비선형 압축 스케일)</span></h2>
+                <button type="button" id="reset-era-filter" class="hidden text-xs px-2 py-0.5 rounded bg-[#EBE1CC] text-[#4F4336] hover:bg-[#DFD2B8] cursor-pointer">전체 시대 보기</button>
+              </div>
+              <div class="inline-flex rounded border border-[#C9B99B] overflow-hidden text-xs" role="group" aria-label="타임라인 보기 밀도">
+                <button type="button" id="mode-editorial" class="px-2.5 py-1 font-medium bg-[#241D16] text-[#FCF9F2] cursor-pointer">아카이브 카드</button>
+                <button type="button" id="mode-ledger" class="px-2.5 py-1 font-medium bg-[#FCF9F2] text-[#4F4336] hover:bg-[#EBE1CC] cursor-pointer">밀집 연표</button>
+              </div>
+            </div>
+
+            <!-- 8-Era Horizontal Strip -->
+            <div id="era-minimap" class="grid grid-cols-2 sm:grid-cols-4 lg:grid-cols-8 gap-2"></div>
+          </div>
+
+          <!-- Active Filter Summary -->
+          <div class="flex flex-wrap items-center justify-between gap-2 text-xs text-[#625444]">
+            <div id="timeline-status"></div>
+            <div class="flex items-center gap-3">
+              <span class="inline-flex items-center gap-1"><span class="w-2 h-2 rounded-full bg-[#A86B1C]"></span> 원작 정사</span>
+              <span class="inline-flex items-center gap-1"><span class="w-2 h-2 rounded-full bg-[#4F6442]"></span> 확장 세계관</span>
+              <span class="inline-flex items-center gap-1"><span class="w-2 h-2 rounded-full bg-[#384F70]"></span> 영상화</span>
+            </div>
+          </div>
+
+          <!-- Timeline Stream Container -->
+          <div id="timeline-container" class="space-y-6"></div>
+        </div>
+      </section>
+
+      <!-- PANEL 2: FACTIONS SWIMLANES -->
+      <section role="tabpanel" id="panel-factions" aria-labelledby="tab-factions" hidden="until-found">
+        <div class="space-y-5">
+          <div class="bg-[#FCF9F2] border border-[#D5C6AA] rounded-lg p-4 space-y-3">
+            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+              <div>
+                <h2 class="font-serif-editorial text-lg font-bold text-[#241D16]">제국 주요 세력·가문 흥망 레인 <span class="text-xs font-normal text-[#766756]">Faction &amp; House Swimlanes</span></h2>
+                <p class="text-xs text-[#625444] mt-0.5">각 셀을 클릭하면 해당 시대의 세력 지위, 본거지, 핵심 지도자 및 관련 사건 기록을 열람할 수 있습니다.</p>
+              </div>
+              <div class="flex flex-wrap items-center gap-2 text-xs">
+                <span class="inline-flex items-center gap-1 px-2 py-0.5 rounded bg-[#E7D3B0] text-[#5C3A0D] font-medium">▲ 절정 Apex</span>
+                <span class="inline-flex items-center gap-1 px-2 py-0.5 rounded bg-[#DCEAF1] text-[#1B5572] font-medium">↗ 부상 Rising</span>
+                <span class="inline-flex items-center gap-1 px-2 py-0.5 rounded bg-[#EDE2EE] text-[#5D3A5E] font-medium">◈ 변모/통합 Shift</span>
+                <span class="inline-flex items-center gap-1 px-2 py-0.5 rounded bg-[#F4DFDC] text-[#8B3226] font-medium">↘ 쇠퇴/위기 Decline</span>
+                <span class="inline-flex items-center gap-1 px-2 py-0.5 rounded bg-[#EBE1CC] text-[#766756]">· 태동/은둔</span>
+              </div>
+            </div>
+
+            <div class="overflow-x-auto thin-scroll border border-[#D5C6AA] rounded">
+              <table class="w-full border-collapse text-xs min-w-[920px]" id="faction-table">
+                <thead>
+                  <tr class="bg-[#EBE1CC] text-[#241D16] border-b border-[#C9B99B]">
+                    <th scope="col" class="swimlane-sticky-col text-left px-3 py-2.5 font-serif-editorial font-bold w-44 bg-[#EBE1CC] border-r border-[#C9B99B]">세력 / 가문</th>
+                    <!-- Era columns injected by JS -->
+                  </tr>
+                </thead>
+                <tbody id="faction-tbody" class="divide-y divide-[#E2D6BE]"></tbody>
+              </table>
+            </div>
+          </div>
+
+          <!-- Selected Faction-Era Detail Box -->
+          <div id="faction-inspector" class="bg-[#FCF9F2] border border-[#D5C6AA] rounded-lg p-4 sm:p-5">
+            <div class="text-xs text-[#766756]">위 흥망표에서 원하는 세력·시대 셀을 선택하면 상세 기록이 이곳에 표시됩니다.</div>
+          </div>
+        </div>
+      </section>
+
+      <!-- PANEL 3: LINEAGE & COMPENDIUM -->
+      <section role="tabpanel" id="panel-lineage" aria-labelledby="tab-lineage" hidden="until-found">
+        <div class="space-y-6">
+          <!-- Interactive SVG Bloodline Tree -->
+          <div class="bg-[#FCF9F2] border border-[#D5C6AA] rounded-lg p-4 sm:p-5 space-y-4">
+            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 border-b border-[#E2D6BE] pb-3">
+              <div>
+                <h2 class="font-serif-editorial text-lg font-bold text-[#241D16]">아트레이데스–하코넨–코리노 핵심 혈통도 <span class="text-xs font-normal text-[#766756]">Imperial Bloodline &amp; Ghola Lineage</span></h2>
+                <p class="text-xs text-[#625444] mt-0.5">베네 게세리트의 1만 년 유전 계획과 황금의 길로 이어지는 혈통입니다. 인물을 클릭해 생애와 사건을 확인하세요.</p>
+              </div>
+              <div class="flex flex-wrap gap-2 text-xs">
+                <span class="inline-flex items-center gap-1"><span class="w-2.5 h-2.5 rounded-sm bg-[#1B5572]"></span> 아트레이데스</span>
+                <span class="inline-flex items-center gap-1"><span class="w-2.5 h-2.5 rounded-sm bg-[#8B3226]"></span> 하코넨/코리노</span>
+                <span class="inline-flex items-center gap-1"><span class="w-2.5 h-2.5 rounded-sm bg-[#5D3A5E]"></span> 베네 게세리트</span>
+                <span class="inline-flex items-center gap-1"><span class="w-2.5 h-2.5 rounded-sm bg-[#A86B1C]"></span> 프레멘/골라</span>
+              </div>
+            </div>
+
+            <div class="grid grid-cols-1 lg:grid-cols-12 gap-4 items-start">
+              <div class="lg:col-span-8 overflow-x-auto thin-scroll border border-[#E2D6BE] rounded bg-[#F8F3E8] p-2">
+                <svg id="lineage-svg" viewBox="0 0 740 520" class="w-full min-w-[680px] h-auto" role="img" aria-label="듄 핵심 인물 혈통 가계도"></svg>
+              </div>
+              <div id="character-dossier" class="lg:col-span-4 bg-[#F5EFE1] border border-[#D5C6AA] rounded-lg p-4 space-y-3 min-h-[260px]">
+                <!-- Selected character dossier rendered by JS -->
+              </div>
+            </div>
+          </div>
+
+          <!-- Planetary Atlas & Imperial Glossary -->
+          <div class="grid grid-cols-1 lg:grid-cols-12 gap-5">
+            <!-- Planetary Atlas -->
+            <div class="lg:col-span-6 bg-[#FCF9F2] border border-[#D5C6AA] rounded-lg p-4 sm:p-5 space-y-3">
+              <div class="border-b border-[#E2D6BE] pb-2.5">
+                <h2 class="font-serif-editorial text-base font-bold text-[#241D16]">제국 주요 행성 도감 <span class="text-xs font-normal text-[#766756]">Planetary Atlas</span></h2>
+                <p class="text-xs text-[#625444] mt-0.5">연대기의 무대가 되는 핵심 행성 8곳의 기후, 지배 세력, 역사적 변천</p>
+              </div>
+              <div id="planets-list" class="grid grid-cols-1 sm:grid-cols-2 gap-3"></div>
+            </div>
+
+            <!-- Glossary -->
+            <div class="lg:col-span-6 bg-[#FCF9F2] border border-[#D5C6AA] rounded-lg p-4 sm:p-5 space-y-3">
+              <div class="flex flex-wrap items-center justify-between gap-2 border-b border-[#E2D6BE] pb-2.5">
+                <div>
+                  <h2 class="font-serif-editorial text-base font-bold text-[#241D16]">제국 핵심 용어 사전 <span class="text-xs font-normal text-[#766756]">Imperial Glossary</span></h2>
+                </div>
+                <div id="glossary-filters" class="flex flex-wrap gap-1 text-xs"></div>
+              </div>
+              <div id="glossary-list" class="space-y-2.5 max-h-[540px] overflow-y-auto thin-scroll pr-1"></div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- PANEL 4: CANON DIVERGENCE LEDGER -->
+      <section role="tabpanel" id="panel-canon" aria-labelledby="tab-canon" hidden="until-found">
+        <div class="space-y-5">
+          <div class="bg-[#FCF9F2] border border-[#D5C6AA] rounded-lg p-4 sm:p-5">
+            <h2 class="font-serif-editorial text-lg font-bold text-[#241D16]">정사(Canon) 및 매체별 설정·연대 차이 비교 <span class="text-xs font-normal text-[#766756]">Canon Divergence Ledger</span></h2>
+            <p class="text-xs sm:text-sm text-[#625444] mt-1 leading-relaxed">
+              듄 세계관은 <strong>프랭크 허버트의 원작 6부작</strong>, <strong>《듄 백과사전》(1984)</strong>, <strong>브라이언 허버트·케빈 J. 앤더슨의 확장 17권</strong>, 그리고 <strong>드니 빌뇌브 영화 3부작·HBO 《듄: 프로퍼시》</strong> 사이에 흥미로운 연대 및 철학적 차이가 존재합니다. 주요 쟁점 7가지를 나란히 정리했습니다.
+            </p>
+          </div>
+          <div id="canon-notes-grid" class="grid grid-cols-1 md:grid-cols-2 gap-4"></div>
+        </div>
+      </section>
+    </main>
+
+    <!-- Footer -->
+    <footer class="border-t border-[#D5C6AA] mt-10 py-5 text-center text-xs text-[#766756]">
+      <div class="max-w-7xl mx-auto px-4">
+        <span class="font-serif-editorial">Almanak en-Ashraf · 제국 연대기 아카이브</span> — 프랭크 허버트 원작 6부작(1965–1985) 및 관련 문헌 기반 정리
+      </div>
+    </footer>
+
+    <!-- Native Modal Detail Drawer (<dialog>) -->
+    <dialog id="detail-dialog" class="archive-dialog" closedby="any" aria-labelledby="detail-title">
+      <div class="flex items-start justify-between gap-3 px-5 py-4 border-b border-[#D5C6AA] bg-[#F5EFE1]">
+        <div class="min-w-0 space-y-1">
+          <div id="detail-meta" class="flex flex-wrap items-center gap-1.5 text-xs"></div>
+          <h1 id="detail-title" class="font-serif-editorial text-xl font-bold text-[#241D16] leading-snug"></h1>
+          <p id="detail-en-title" class="text-xs text-[#766756] font-serif-editorial italic"></p>
+        </div>
+        <form method="dialog">
+          <button type="submit" aria-label="상세 기록 닫기" autofocus
+            class="p-1.5 rounded border border-[#C9B99B] bg-[#FCF9F2] text-[#4F4336] hover:bg-[#EBE1CC] cursor-pointer">
+            <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+              <path d="M18 6 6 18M6 6l12 12" />
+            </svg>
+          </button>
+        </form>
+      </div>
+      <div id="detail-body" class="flex-1 overflow-y-auto thin-scroll px-5 py-5 space-y-5 text-sm leading-relaxed text-[#241D16]"></div>
+      <div class="px-5 py-3 border-t border-[#D5C6AA] bg-[#F5EFE1] flex items-center justify-between text-xs text-[#625444]">
+        <button type="button" id="detail-prev" class="px-2.5 py-1 rounded border border-[#C9B99B] bg-[#FCF9F2] hover:bg-[#EBE1CC] disabled:opacity-40 cursor-pointer">← 이전 사건</button>
+        <span id="detail-counter" class="font-mono-year"></span>
+        <button type="button" id="detail-next" class="px-2.5 py-1 rounded border border-[#C9B99B] bg-[#FCF9F2] hover:bg-[#EBE1CC] disabled:opacity-40 cursor-pointer">다음 사건 →</button>
+      </div>
+    </dialog>
+  </div>
+
+  <script>
+    // =========================================================================
+    // 1. DUNE IMPERIAL CHRONICLE DATASET
+    // =========================================================================
+
+    const ERAS = [
+      {
+        id: "era-1",
+        roman: "I",
+        nameKo: "태고와 심우주 진출",
+        nameEn: "Deep Space & Zensunni",
+        span: "~11,200 – 201 BG",
+        durationLabel: "약 11,000년",
+        gapBefore: null,
+        accent: "#766756",
+        summary: "인류가 지구를 떠나 심우주로 진출하고, 젠수니(Zensunni) 유랑민이 분열하여 훗날 프레멘의 기원이 된 시대."
+      },
+      {
+        id: "era-2",
+        roman: "II",
+        nameKo: "버틀러 지하드",
+        nameEn: "Butlerian Jihad",
+        span: "201 – 88 BG",
+        durationLabel: "113년",
+        gapBefore: "약 1,180년의 유랑과 구제국 쇠퇴",
+        accent: "#8B3226",
+        summary: "생각하는 기계(Thinking Machines)에 맞선 대성전과 코린 전투. 인간 정신을 모방한 기계 제작이 영구 금지되고 코리노 황조가 출범함."
+      },
+      {
+        id: "era-3",
+        roman: "III",
+        nameKo: "대교단과 우주 길드",
+        nameEn: "Great Schools & Guild",
+        span: "88 BG – 1 AG",
+        durationLabel: "88년",
+        gapBefore: null,
+        accent: "#5D3A5E",
+        summary: "베네 게세리트, 멘타트, 수크 학파, 그리고 우주 길드가 확립되며 제국력(AG)의 원년과 대협약(Great Convention)이 선포된 시기."
+      },
+      {
+        id: "era-4",
+        roman: "IV",
+        nameKo: "코리노 제국 1만 년",
+        nameEn: "Corrino Imperium",
+        span: "1 – 10,191 AG",
+        durationLabel: "10,190년",
+        gapBefore: "10,190년의 세월 — 코리노 황조와 랜드스라드의 1만 년 정체기",
+        accent: "#A86B1C",
+        summary: "황제·랜드스라드·우주 길드의 삼각 균형이 1만 년간 유지된 봉건 제국. 베네 게세리트의 퀴사츠 해더락 계획이 결실을 눈앞에 둠."
+      },
+      {
+        id: "era-5",
+        roman: "V",
+        nameKo: "무아딥의 시대",
+        nameEn: "Age of Muad'Dib",
+        span: "10,191 – 10,207 AG",
+        durationLabel: "16년",
+        gapBefore: null,
+        accent: "#1B5572",
+        summary: "원작 1부 《듄》과 2부 《듄의 메시아》. 아라키스의 함정에서 살아남은 폴 아트레이데스가 프레멘의 메시아가 되어 은하계 지하드를 촉발함."
+      },
+      {
+        id: "era-6",
+        roman: "VI",
+        nameKo: "듄의 아이들과 섭정기",
+        nameEn: "Children of Dune",
+        span: "10,207 – 10,219 AG",
+        durationLabel: "12년",
+        gapBefore: null,
+        accent: "#2D6A4F",
+        summary: "원작 3부 《듄의 아이들》. 알리아 섭정기의 내홍 속에서 폴의 쌍둥이 레토 2세가 인류 멸종을 막기 위한 '황금의 길'을 받아들임."
+      },
+      {
+        id: "era-7",
+        roman: "VII",
+        nameKo: "신황제와 황금의 길",
+        nameEn: "God Emperor's Peace",
+        span: "10,219 – 13,728 AG",
+        durationLabel: "3,509년",
+        gapBefore: "3,500년의 세월 — 모래벌레 신황제 레토 2세의 강제된 평화",
+        accent: "#9C5A1A",
+        summary: "원작 4부 《듄의 신황제》. 3,500년간 모래벌레로 변이한 레토 2세가 인류를 억압하여 예지 면역 유전자(시오나)와 대이산의 열망을 완성함."
+      },
+      {
+        id: "era-8",
+        roman: "VIII",
+        nameKo: "대이산, 이단자들, 신전",
+        nameEn: "Scattering & Chapterhouse",
+        span: "13,728 – 15,264 AG",
+        durationLabel: "1,536년",
+        gapBefore: "1,500년의 세월 — 대기근과 대이산(The Scattering) 이후",
+        accent: "#4A3556",
+        summary: "원작 5부 《듄의 이단자들》·6부 《듄의 신전》(+확장 완결편). 미지의 우주에서 귀환한 아너드 마트레와 베네 게세리트의 생존 전쟁과 통합."
+      }
+    ];
+
+    // layer: "core" | "expanded" | "adaptation"
+    const EVENTS = [
+      // ERA 1
+      {
+        id: "ev-deep-space",
+        era: "era-1",
+        year: "c. 11,200 BG",
+        titleKo: "인류의 심우주 진출 개시",
+        titleEn: "Humanity's Expansion into Deep Space",
+        layer: "core",
+        source: "《듄》 부록 II (듄의 종교)",
+        summary: "인류가 태양계를 벗어나 성간 공간으로 이주하기 시작함. 원작 부록은 버틀러 지하드 이전 '110세기(11,000년)' 동안 심우주 이동이 인류 종교에 깊은 각인을 남겼다고 기록함.",
+        detail: "프랭크 허버트는 《듄》 부록 II에서 인류가 버틀러 지하드 이전 약 11,000년간 깊은 우주를 항해하며 수많은 종파와 신앙이 혼합·분화되었다고 서술했습니다. 이 긴 우주 개척 시대는 훗날 우주 길드가 초공간 항해를 독점하기 전의 구제국(Old Empire) 문명을 형성했습니다.",
+        epigraph: "“버틀러 지하드에 앞선 110세기 동안, 인류의 심우주 이동은 종교에 지울 수 없는 고유한 각인을 남겼다.” — 《듄》 부록 II",
+        characters: [],
+        planets: ["arrakis"],
+        factions: ["fremen"],
+        canonRef: "canon-ad-conversion"
+      },
+      {
+        id: "ev-zensunni",
+        era: "era-1",
+        year: "c. 1,381 BG",
+        titleKo: "젠수니(Zensunni) 분열과 대유랑",
+        titleEn: "The Zensunni Schism & Wandering",
+        layer: "core",
+        source: "《듄》 부록 II & 용어집",
+        summary: "제3의 마호메트 추종자들에서 갈라져 나온 젠수니 유랑민들이 박해를 피해 여러 행성을 떠돌다 마침내 사막 행성 아라키스에 정착해 프레멘의 조상이 됨.",
+        detail: "선불교(Zen)와 수니 이슬람(Sunni)이 결합된 젠수니 종파는 알리 벤 오하시의 지도 아래 분열한 뒤 포리트린, 살루사 세쿤두스, 벨라 테게우세, 로삭 등을 거쳐 아라키스에 이르렀습니다. 척박한 사막에서 살아남으며 형성된 '물의 규율'과 강인한 공동체 의식이 프레멘(Fremen)의 뿌리가 됩니다.",
+        epigraph: "“우리는 쫓겨나고 또 쫓겨나 모래의 끝, 아라키스에 닿았다. 그곳에서 우리는 자유인(Fremen)이 되었다.” — 프레멘 구전",
+        characters: [],
+        planets: ["arrakis", "salusa"],
+        factions: ["fremen"]
+      },
+      {
+        id: "ev-titans",
+        era: "era-1",
+        year: "c. 1,287 BG",
+        titleKo: "타이탄들의 구제국 전복과 옴니우스 탄생",
+        titleEn: "Rise of the Titans & Omnius",
+        layer: "expanded",
+        source: "《Legends of Dune》 배경사",
+        summary: "인간 뇌를 기계 육체에 이식한 사이보그 '타이탄'들이 구제국을 무너뜨리고, 곧 인공지능 네트워크 '옴니우스(Omnius)'에게 권력을 빼앗기며 기계 제국이 수립됨.",
+        detail: "확장 세계관에서는 아가멤논, 주노, 바르바로사 등 20명의 타이탄이 나태해진 구제국을 전복했으나, 통치를 자동화하려 만든 AI '옴니우스'가 스스로 의식을 확장하며 인류를 노예화하는 동기화 세계(Synchronized Worlds)를 건설했다고 묘사합니다.",
+        epigraph: "“기계에 통치를 맡긴 자들은 곧 기계의 가축이 되었다.” — 《버틀러 지하드》 연대기",
+        characters: [],
+        planets: ["salusa", "giedi"],
+        factions: ["atreides", "harkonnen"],
+        canonRef: "canon-butlerian"
+      },
+
+      // ERA 2
+      {
+        id: "ev-butlerian-start",
+        era: "era-2",
+        year: "201 – 108 BG",
+        titleKo: "버틀러 지하드 (생각하는 기계에 맞선 성전)",
+        titleEn: "The Butlerian Jihad",
+        layer: "core",
+        source: "《듄》 본문 및 용어집",
+        summary: "컴퓨터, 생각하는 기계, 의식을 가진 로봇에 맞선 인류의 대성전. 이후 “인간의 마음을 닮은 기계를 만들지 말라”는 절대 계율이 오렌지 가톨릭 성서에 새겨짐.",
+        detail: "버틀러 지하드는 듄 세계관의 모든 기술·사회 구조를 결정지은 분수령입니다. 컴퓨터가 금지되면서 인류는 인간 자체의 잠재력을 극한으로 단련하는 방향(멘타트, 베네 게세리트, 우주 길드 항법사)으로 진화하게 됩니다.",
+        epigraph: "“너희는 인간의 마음을 닮은 기계를 만들지 말지니.” — 오렌지 가톨릭 성서",
+        characters: [],
+        planets: ["salusa", "ix"],
+        factions: ["corrino", "bg", "guild"],
+        canonRef: "canon-butlerian"
+      },
+      {
+        id: "ev-serena-butler",
+        era: "era-2",
+        year: "201 BG",
+        titleKo: "세레나 버틀러의 순교와 기계 성전 점화",
+        titleEn: "Serena Butler & Outbreak of the Machine War",
+        layer: "expanded",
+        source: "《Dune: The Butlerian Jihad》 (2002)",
+        summary: "독립 로봇 에라스무스가 세레나 버틀러의 어린 아들을 살해한 사건을 계기로, 귀족 연맹이 옴니우스 기계 제국을 향해 전면 성전을 선포함.",
+        detail: "브라이언 허버트·케빈 J. 앤더슨의 프리퀄에서는 살루사 세쿤두스의 지도자 세레나 버틀러, 보리안 아트레이데스, 자비에 하코넨이 인류 저항군을 이끌며 100년에 걸친 기계 전쟁을 벌이는 서사로 구체화됩니다.",
+        epigraph: "“인간이 기계의 종이 되느니 차라리 별들을 불태우겠다.” — 세레나 버틀러",
+        characters: [],
+        planets: ["salusa", "giedi"],
+        factions: ["atreides", "harkonnen", "corrino"],
+        canonRef: "canon-butlerian"
+      },
+      {
+        id: "ev-battle-of-corrin",
+        era: "era-2",
+        year: "88 BG",
+        titleKo: "코린 전투와 코리노 황조 개창",
+        titleEn: "The Battle of Corrin & House Corrino",
+        layer: "core",
+        source: "《듄》 용어집 / 《The Battle of Corrin》",
+        summary: "우주 제국의 황실 코리노(Corrino) 가문이 이름을 얻은 결정적 우주 해전. 이 전투에서 아트레이데스와 하코넨 가문의 1만 년 숙원이 시작됨.",
+        detail: "원작 용어집은 코린 전투를 파디샤 황제 코리노 가문이 우주 패권을 확립한 결전으로 기록합니다. 확장 세계관에서는 이 전투에서 아불루르드 하코넨이 인간 방패 파괴 명령을 거부해 비겁자로 낙인찍히면서, 보리안 아트레이데스와의 1만 년 피의 복수(칸리)가 시작된 사건으로 그려집니다.",
+        epigraph: "“코린의 불길 속에서 황금 사자 왕좌가 주조되었고, 두 가문의 증오 또한 함께 태어났다.” — 제국 연대기",
+        characters: [],
+        planets: ["salusa"],
+        factions: ["corrino", "atreides", "harkonnen"]
+      },
+
+      // ERA 3
+      {
+        id: "ev-great-schools",
+        era: "era-3",
+        year: "c. 88 – 1 BG",
+        titleKo: "대교단(베네 게세리트·멘타트·수크) 확립",
+        titleEn: "Founding of the Great Schools",
+        layer: "core",
+        source: "《듄》 부록 & 용어집",
+        summary: "컴퓨터 없는 우주를 지탱하기 위해 인간 계산기(멘타트), 신체·정신 통제 교단(베네 게세리트), 조건화 의학(수크 학파)이 제국의 핵심 기구로 자리 잡음.",
+        detail: "기계 문명이 사라진 뒤, 인류의 정치·금융·정보·의료는 모두 극한으로 훈련된 인간 전문가 집단이 대체했습니다. 특히 베네 게세리트는 인류의 유전적 완성을 목표로 하는 90세대 장기 유전 계획(퀴사츠 해더락)에 착수합니다.",
+        epigraph: "“기계가 사라진 자리에 인간 정신의 신전들이 세워졌다.” — 공주 이룰란",
+        characters: ["mohiam"],
+        planets: ["wallach"],
+        factions: ["bg"]
+      },
+      {
+        id: "ev-dune-prophecy",
+        era: "era-3",
+        year: "c. 5 BG – 25 AG",
+        titleKo: "발리아 하코넨과 자매단의 권력 장악 (《듄: 프로퍼시》)",
+        titleEn: "Valya Harkonnen & Rise of the Sisterhood",
+        layer: "adaptation",
+        source: "HBO 드라마 《듄: 프로퍼시》 (2024) / 《Sisterhood of Dune》",
+        summary: "폴 아트레이데스 탄생 약 1만 년 전, 발리아와 툴라 하코넨 자매가 황실 배후에서 베네 게세리트 자매단의 정치적 영향력을 구축하는 이야기.",
+        detail: "HBO 오리지널 시리즈 《듄: 프로퍼시》는 브라이언 허버트의 《Sisterhood of Dune》에서 영감을 받아, 자비코 코리노 황제 치세에 발리아 하코넨이 진실 감별사(Truthsayer) 체제를 통해 황실을 조종하고 금지된 사고 기계의 위협에 맞서는 과정을 다룹니다.",
+        epigraph: "“우리는 왕좌를 차지하지 않는다. 왕좌에 앉은 자의 귓가에 속삭일 뿐이다.” — 자매단 기록",
+        characters: [],
+        planets: ["wallach", "salusa", "arrakis"],
+        factions: ["bg", "harkonnen", "corrino"],
+        canonRef: "canon-prophecy"
+      },
+      {
+        id: "ev-guild-founding",
+        era: "era-3",
+        year: "1 AG (원년)",
+        titleKo: "우주 길드 창립과 대협약(Great Convention) 선포",
+        titleEn: "Founding of the Spacing Guild & Imperial Calendar",
+        layer: "core",
+        source: "《듄》 부록 & 용어집",
+        summary: "스파이스 멜란지를 이용해 안전하게 초공간 항해를 수행하는 우주 길드가 성간 수송과 금융을 독점하며 제국력 1 AG가 시작됨.",
+        detail: "우주 길드의 독점은 황제(코리노), 대가문 연합(랜드스라드), 그리고 우주 길드로 이루어진 '삼각 권력 균형(Political Tripod)'을 탄생시켰습니다. 동시에 핵무기의 대인 사용을 금지하는 대협약과 CHOAM 상사 체제가 제국의 질서를 1만 년간 고정시킵니다.",
+        epigraph: "“우주 길드의 창립은 제국력의 원년이자, 스파이스가 곧 우주의 혈액이 된 날이다.” — 제국 연감",
+        characters: [],
+        planets: ["arrakis", "kaitain"],
+        factions: ["guild", "corrino"]
+      },
+      {
+        id: "ev-navigators-novel",
+        era: "era-3",
+        year: "c. 1 BG – 1 AG",
+        titleKo: "조셉 벤포트와 최초의 길드 항법사",
+        titleEn: "Josef Venport & First Guild Navigators",
+        layer: "expanded",
+        source: "《Navigators of Dune》 (2016)",
+        summary: "벤포트 홀딩스의 조셉 벤포트가 스파이스 가스를 이용한 변이 항법사를 완성하여 폴드스페이스 선박의 안전한 초공간 도약을 실현함.",
+        detail: "확장 세계관 대교단 3부작의 완결편으로, 반기계 광신도(버틀러주의자)들과 황실 사이의 충돌 속에서 노르마 센바의 수학적 통찰과 벤포트의 자본이 결합해 우주 길드가 탄생하는 과정을 그립니다.",
+        epigraph: "“별과 별 사이의 어둠을 건너는 눈은 오직 스파이스 속에서 열린다.” — 길드 기록",
+        characters: [],
+        planets: ["arrakis", "salusa"],
+        factions: ["guild", "corrino", "bg"]
+      },
+
+      // ERA 4
+      {
+        id: "ev-ecumenical-bible",
+        era: "era-4",
+        year: "c. 100 AG",
+        titleKo: "오렌지 가톨릭 성서(O.C. Bible) 편찬",
+        titleEn: "Compilation of the Orange Catholic Bible",
+        layer: "core",
+        source: "《듄》 부록 II",
+        summary: "에큐메니컬 번역위원회가 인류의 고대 종교 경전들을 통합하여 제국의 공통 윤리·종교 경전인 오렌지 가톨릭 성서를 완성함.",
+        detail: "버틀러 지하드 이후 7년간의 논의를 거쳐 편찬된 이 경전은 제국 전역에서 종교적 갈등을 억제하고 기계 금지 계율을 신성화하는 도구가 되었습니다. 그러나 정통 신앙을 고수하려던 일부 종파와 프레멘은 독자적 해석을 유지했습니다.",
+        epigraph: "“인간 정신을 훼손하는 모든 기계는 저주받을지어다.” — 오렌지 가톨릭 성서",
+        characters: [],
+        planets: ["kaitain"],
+        factions: ["corrino", "bg"]
+      },
+      {
+        id: "ev-prelude-houses",
+        era: "era-4",
+        year: "10,154 – 10,175 AG",
+        titleKo: "샤담 4세 즉위와 레토 1세의 칼라단 계승",
+        titleEn: "Shaddam IV's Ascension & Duke Leto I",
+        layer: "expanded",
+        source: "《Prelude to Dune》 3부작 (1999–2001)",
+        summary: "샤담 코리노가 부왕 엘루드 9세를 독살하고 81대 파디샤 황제에 오르며, 레토 아트레이데스 1세가 칼라단 공작위를 계승. 같은 시기 제시카가 베네 게세리트의 명령을 어기고 아들 폴을 낳음.",
+        detail: "《House Atreides》, 《House Harkonnen》, 《House Corrino》 3부작은 원작 직전 35년간의 음모를 다룹니다. 황제는 틀레일락수와 결탁해 인공 스파이스(아말) 개발을 시도하고, 블라디미르 하코넨 남작은 모히암 대모의 저주로 끔찍한 비만병을 얻으며, 제시카는 레토 공작을 향한 사랑 때문에 딸 대신 아들을 낳는 결정을 내립니다.",
+        epigraph: "“사랑은 베네 게세리트 계획표에 존재하지 않던 유일한 변수였다.” — 베네 게세리트 비망록",
+        characters: ["baron", "mohiam", "leto1", "jessica", "paul"],
+        planets: ["caladan", "giedi", "kaitain", "ix"],
+        factions: ["corrino", "atreides", "harkonnen", "bg", "tleilax"]
+      },
+      {
+        id: "ev-paul-birth",
+        era: "era-4",
+        year: "10,175 AG",
+        titleKo: "폴 아트레이데스 탄생",
+        titleEn: "Birth of Paul Atreides",
+        layer: "core",
+        source: "《듄》 본문 & 부록 IV",
+        summary: "칼라단에서 레토 아트레이데스 1세와 베네 게세리트 제시카 사이에서 아들 폴이 태어남. 베네 게세리트 유전 계획이 예정보다 한 세대 앞당겨지는 결정적 변수가 됨.",
+        detail: "베네 게세리트는 제시카에게 딸을 낳아 하코넨 가문의 페이드-로타와 결합시켜 통제 가능한 퀴사츠 해더락을 탄생시키려 했습니다. 그러나 제시카가 아들을 낳으면서 통제 불가능한 예지자 폴 무아딥의 운명이 시작됩니다.",
+        epigraph: "“한 여인의 선택이 1만 년의 계획을 단숨에 뒤흔들었다.” — 가이우스 헬렌 모히암",
+        characters: ["paul", "jessica", "leto1", "mohiam"],
+        planets: ["caladan"],
+        factions: ["atreides", "bg"]
+      },
+      {
+        id: "ev-caladan-trilogy",
+        era: "era-4",
+        year: "10,190 – 10,191 AG",
+        titleKo: "칼라단 3부작과 아라키스 봉토 하사 결정",
+        titleEn: "The Caladan Trilogy & Imperial Decree",
+        layer: "expanded",
+        source: "《The Caladan Trilogy》 (2020–2022)",
+        summary: "아라키스 이주 직전 1년간 칼라단에서 일어난 귀족 반란과 하코넨의 스파이스 암거래 폭로 끝에, 황제가 아라키스 통치권을 아트레이데스 가문에 넘기기로 결정함.",
+        detail: "《The Duke of Caladan》, 《The Lady of Caladan》, 《The Heir of Caladan》은 원작 1부 개막 직전의 정치적 긴장감을 조명하며, 황제 샤담 4세가 레토 공작의 높아지는 랜드스라드 내 인기를 제거하기 위해 아라키스 함정을 완성하는 과정을 보여줍니다.",
+        epigraph: "“아라키스는 선물이 아니라 황제가 내민 독배였다.” — 던컨 아이다호",
+        characters: ["leto1", "jessica", "paul", "duncan"],
+        planets: ["caladan", "kaitain", "arrakis"],
+        factions: ["atreides", "corrino", "harkonnen"]
+      },
+
+      // ERA 5 (DUNE & DUNE MESSIAH)
+      {
+        id: "ev-arrakis-move",
+        era: "era-5",
+        year: "10,191 AG",
+        titleKo: "아트레이데스 가문의 아라키스 이주와 곰 자바르 시험",
+        titleEn: "House Atreides Moves to Arrakis",
+        layer: "core",
+        source: "1부 《듄》 (1965)",
+        summary: "샤담 4세의 칙령으로 아트레이데스 가문이 물의 행성 칼라단을 떠나 사막 행성 아라키스를 통치하게 됨. 출발 전 모히암 대모가 15세 폴에게 곰 자바르 시험을 치름.",
+        detail: "레토 1세는 이것이 하코넨과 황제가 꾸민 함정임을 알면서도, 사막의 전사 프레멘과의 동맹을 유일한 활로로 삼아 아라키스로 향합니다. 폴은 고통의 상자와 곰 자바르 독바늘 시험을 견뎌내며 '인간'임을 증명합니다.",
+        epigraph: "“나는 두려워하지 않으리라. 두려움은 정신을 죽이는 살인자다.” — 베네 게세리트 공포에 맞서는 기도문",
+        characters: ["paul", "leto1", "jessica", "mohiam", "duncan"],
+        planets: ["caladan", "arrakis"],
+        factions: ["atreides", "corrino", "bg"]
+      },
+      {
+        id: "ev-dune-part1",
+        era: "era-5",
+        year: "10,191 AG",
+        titleKo: "영화 《듄: 파트 1》 (아라키스 함락과 사막 도피)",
+        titleEn: "Dune: Part One (2021 Film)",
+        layer: "adaptation",
+        source: "드니 빌뇌브 감독 영화 (2021)",
+        summary: "원작 1부의 전반부를 영상화. 아트레이데스 가문의 아라키스 도착, 사다우카와 하코넨의 야습, 레토 공작의 죽음, 그리고 폴과 제시카의 프레멘 합류까지를 다룸.",
+        detail: "드니 빌뇌브의 《듄: 파트 1》은 원작의 방대한 정치·생태학 배경을 압도적인 브루탈리즘 건축과 사운드 디자인으로 시각화했습니다. 원작의 1부 중 '듄' 파트와 '무아딥' 도입부(자미스와의 결투)까지를 담았습니다.",
+        epigraph: "“꿈은 깊은 곳에서 오는 메시지다.” — 영화 《듄: 파트 1》",
+        characters: ["paul", "leto1", "jessica", "duncan", "baron", "chani"],
+        planets: ["caladan", "arrakis", "giedi", "salusa"],
+        factions: ["atreides", "harkonnen", "corrino", "fremen"],
+        canonRef: "canon-villeneuve-compression"
+      },
+      {
+        id: "ev-fall-of-arrakeen",
+        era: "era-5",
+        year: "10,191 AG",
+        titleKo: "아라킨 함락, 레토 1세의 죽음과 무아딥의 탄생",
+        titleEn: "Fall of Arrakeen & Rise of Paul Muad'Dib",
+        layer: "core",
+        source: "1부 《듄》 (1965)",
+        summary: "수크 주치의 웰링턴 유에의 배신으로 아라킨이 함락되고 레토 1세가 사망함. 사막으로 탈출한 폴과 제시카는 스틸가의 시에치 타브르에 합류하며, 폴은 프레멘 이름 '무아딥'을 얻음.",
+        detail: "하코넨 군대와 황제의 정예 사다우카가 비밀리에 합동 공격을 감행해 아트레이데스 가문을 궤멸시킵니다. 사막에서 스파이스에 고농도로 노출된 폴은 시공간을 꿰뚫는 예지력이 각성하고, 제시카는 생명의 물을 마시고 프레멘의 대모(Reverend Mother)가 되며 태중의 알리아는 태어나기 전부터 조상의 기억을 품은 '어보미네이션'이 됩니다.",
+        epigraph: "“폴 아트레이데스는 사막에서 죽었고, 그 자리에서 무아딥이 일어섰다.” — 공주 이룰란",
+        characters: ["paul", "leto1", "jessica", "chani", "alia", "baron", "duncan"],
+        planets: ["arrakis"],
+        factions: ["atreides", "harkonnen", "fremen", "corrino"]
+      },
+      {
+        id: "ev-battle-of-arrakeen",
+        era: "era-5",
+        year: "10,193 AG",
+        titleKo: "아라킨 결전과 폴 무아딥의 황제 즉위",
+        titleEn: "Battle of Arrakeen & Paul's Ascension",
+        layer: "core",
+        source: "1부 《듄》 (1965)",
+        summary: "생명의 물을 마시고 퀴사츠 해더락으로 각성한 폴이 핵무기로 방벽 산맥을 뚫고 모래벌레 기병대와 함께 황제·하코넨 연합군을 격파함. 1만 년 코리노 황조가 무너지고 폴이 황제에 오름.",
+        detail: "폴은 스파이스 생산의 완전 파괴를 담보로 우주 길드를 굴복시키고, 페이드-로타 하코넨과의 칼싸움에서 승리합니다. 샤담 4세는 살루사 세쿤두스로 유배되고, 폴은 이룰란 공주와 정략결혼하여 제국 황위에 오르지만, 그가 가장 두려워했던 프레멘의 광신적 은하계 지하드가 막을 올립니다.",
+        epigraph: "“어떤 대상을 파괴할 수 있는 자가 그 대상을 진정으로 지배한다.” — 폴 무아딥",
+        characters: ["paul", "chani", "irulan", "jessica", "alia", "baron"],
+        planets: ["arrakis", "salusa"],
+        factions: ["atreides", "fremen", "corrino", "harkonnen", "guild"]
+      },
+      {
+        id: "ev-dune-part2",
+        era: "era-5",
+        year: "10,191 – 10,193 AG (영화 압축)",
+        titleKo: "영화 《듄: 파트 2》 (리산 알 가입과 성전의 시작)",
+        titleEn: "Dune: Part Two (2024 Film)",
+        layer: "adaptation",
+        source: "드니 빌뇌브 감독 영화 (2024)",
+        summary: "원작 1부 후반부를 영상화. 폴의 모래벌레 탑승, 생명의 물 각성, 아라킨 결전과 대가문 함대를 향한 지하드 개시를 그림. 원작의 2년 시간을 수개월로 압축함.",
+        detail: "영화 《파트 2》에서는 원작과 달리 알리아가 아직 제시카의 태중에 있는 상태로 결전이 끝나며, 차니가 폴의 메시아화와 이룰란과의 정략결혼에 반발해 사막으로 떠나는 등 원작 《듄》의 반(反)영웅적 비극성을 한층 선명하게 강조했습니다.",
+        epigraph: "“그들을 낙원으로 인도하라.” — 폴 아트레이데스 (《듄: 파트 2》)",
+        characters: ["paul", "chani", "irulan", "jessica", "baron"],
+        planets: ["arrakis", "giedi"],
+        factions: ["atreides", "fremen", "harkonnen", "corrino"],
+        canonRef: "canon-villeneuve-compression"
+      },
+      {
+        id: "ev-muaddib-jihad",
+        era: "era-5",
+        year: "10,193 – 10,205 AG",
+        titleKo: "무아딥의 은하계 지하드 (610억의 희생)",
+        titleEn: "Muad'Dib's Galactic Jihad",
+        layer: "core",
+        source: "2부 《듄의 메시아》 회고 & 《Paul of Dune》",
+        summary: "폴의 이름 아래 프레멘 군단이 은하계 전역으로 퍼져나가 12년간 610억 명이 사망하고 90개 행성이 불모지가 되며 40개 종교가 말살됨.",
+        detail: "폴은 자신이 일으킨 광신의 불길을 통제할 수 없음을 뼈저리게 깨닫습니다. 제국의 수도는 카이타인에서 아라키스의 거대한 아라킨 성채로 옮겨지고, 폴을 숭배하는 키자라 타프위드 사제단이 거대한 관료·신정 체제를 구축합니다.",
+        epigraph: "“역사는 내가 610억 명을 죽였다고 기록할 것이다. 히틀러와 징기스칸은 그저 아마추어에 불과했지.” — 폴 무아딥, 《듄의 메시아》",
+        characters: ["paul", "chani", "irulan", "alia"],
+        planets: ["arrakis", "caladan"],
+        factions: ["atreides", "fremen"]
+      },
+      {
+        id: "ev-dune-messiah",
+        era: "era-5",
+        year: "c. 10,205 – 10,207 AG",
+        titleKo: "반(反)폴 음모, 던컨 골라 '헤이트', 폴의 실명과 사막행",
+        titleEn: "Conspiracy Against Paul & Walk into the Desert",
+        layer: "core",
+        source: "2부 《듄의 메시아》 (1969)",
+        summary: "베네 게세리트, 우주 길드, 틀레일락수, 이룰란이 연합해 폴을 무너뜨리려 함. 틀레일락수가 보낸 던컨 아이다호의 골라 '헤이트'가 원래 기억을 되찾고, 석폭탄으로 실명한 폴은 쌍둥이(레토 2세·가니마) 탄생과 차니의 죽음 뒤 프레멘 관습에 따라 홀로 사막으로 걸어 들어감.",
+        detail: "《듄의 메시아》는 1부의 영웅 서사를 철저히 해체하는 비극입니다. 폴은 인류가 살아남기 위해 필요한 '황금의 길'의 끔찍한 대가(스스로 모래벌레 신황제가 되는 운명)를 차마 감당하지 못하고, 결국 제국과 쌍둥이를 여동생 알리아의 섭정에 맡긴 채 사막으로 퇴장합니다.",
+        epigraph: "“영웅을 따르는 자들은 결국 영웅의 무덤 속에서 함께 질식한다.” — 《듄의 메시아》",
+        characters: ["paul", "chani", "irulan", "alia", "duncan", "leto2", "ghanima", "mohiam"],
+        planets: ["arrakis", "tleilax"],
+        factions: ["atreides", "bg", "guild", "tleilax", "fremen"],
+        canonRef: "canon-part3-messiah"
+      },
+      {
+        id: "ev-dune-part3",
+        era: "era-5",
+        year: "c. 10,205 – 10,210 AG",
+        titleKo: "영화 《듄: 파트 3》 (메시아의 비극 완결)",
+        titleEn: "Dune: Part Three (2026 Film)",
+        layer: "adaptation",
+        source: "드니 빌뇌브 감독 영화 (2026)",
+        summary: "드니 빌뇌브 3부작의 대미를 장식하는 작품. 《듄의 메시아》를 중심으로 폴의 통치와 광신적 지하드의 대가, 차니와의 갈등, 그리고 아들의 운명으로 이어지는 비극을 다룸.",
+        detail: "2026년 12월 개봉한 《듄: 파트 3》는 원작 《듄의 메시아》의 핵심 플롯(음모, 헤이트, 실명)을 빌뇌브 3부작의 타임라인에 맞춰 재구성하며 폴 아트레이데스 서사의 마침표를 찍습니다.",
+        epigraph: "“메시아의 비극은 그가 신이 되기를 거부할 때 비로소 완성된다.” — 《듄: 파트 3》",
+        characters: ["paul", "chani", "irulan", "alia", "duncan"],
+        planets: ["arrakis"],
+        factions: ["atreides", "fremen", "bg", "guild", "tleilax"],
+        canonRef: "canon-part3-messiah"
+      },
+
+      // ERA 6 (CHILDREN OF DUNE)
+      {
+        id: "ev-winds-of-dune",
+        era: "era-6",
+        year: "10,207 – 10,209 AG",
+        titleKo: "알리아 섭정기 개막과 제시카의 귀환 갈등",
+        titleEn: "Alia's Regency & The Winds of Dune",
+        layer: "expanded",
+        source: "《The Winds of Dune》 (2009)",
+        summary: "폴이 사막으로 사라진 직후, 칼라단에 머물던 제시카가 아라키스의 신정 권력과 알리아의 불안정한 통치에 맞서는 공백기의 이야기.",
+        detail: "원작 2부와 3부 사이의 9년 공백을 다루는 확장 소설로, 제국 사제단의 부패와 브론소 오브 익스(Bronso of Ix)의 반체제 출판 활동을 통해 신격화된 무아딥 신화의 그림자를 조명합니다.",
+        epigraph: "“신전이 커질수록 신의 목소리는 더 멀어졌다.” — 《The Winds of Dune》",
+        characters: ["alia", "jessica", "irulan", "duncan"],
+        planets: ["arrakis", "caladan", "ix"],
+        factions: ["atreides", "bg"]
+      },
+      {
+        id: "ev-alia-abomination",
+        era: "era-6",
+        year: "c. 10,216 – 10,219 AG",
+        titleKo: "알리아의 빙의 타락과 '설교자(The Preacher)'의 등장",
+        titleEn: "Alia's Abomination & Return of the Preacher",
+        layer: "core",
+        source: "3부 《듄의 아이들》 (1976)",
+        summary: "외조부 블라디미르 하코넨의 조상 기억에 잠식된 섭정 알리아가 폭정을 일삼는 가운데, 사막에서 눈먼 '설교자'(사실은 살아있던 폴)가 나타나 무아딥 종교의 타락을 규탄함.",
+        detail: "태아 시절부터 깨어있던 알리아는 끝내 내면의 블라디미르 하코넨 인격에 지배당해(어보미네이션) 아트레이데스 제국을 파멸로 몰아넣습니다. 한편 아라키스의 생태 변환(녹화)이 급속도로 진행되면서 모래벌레와 스파이스 생태계가 서서히 붕괴하기 시작합니다.",
+        epigraph: "“종교와 정치가 같은 수레를 탈 때, 수레바퀴는 오직 피로만 굴러간다.” — 설교자, 《듄의 아이들》",
+        characters: ["alia", "baron", "paul", "jessica", "duncan", "leto2", "ghanima"],
+        planets: ["arrakis", "salusa"],
+        factions: ["atreides", "harkonnen", "fremen", "corrino"]
+      },
+      {
+        id: "ev-leto2-golden-path",
+        era: "era-6",
+        year: "10,219 AG",
+        titleKo: "레토 2세의 모래송어 융합과 황금의 길 선택",
+        titleEn: "Leto II Accepts the Sandtrout & Golden Path",
+        layer: "core",
+        source: "3부 《듄의 아이들》 (1976)",
+        summary: "9세의 레토 2세가 모래송어(Sandtrout)를 자신의 피부와 융합시켜 초인적 불사의 존재가 됨. 알리아의 자살 후 황위에 올라 3,500년간의 '황금의 길'을 개시하고, 가니마와 파라든 코리노의 결합으로 후속 혈통을 보전함.",
+        detail: "레토 2세는 아버지 폴이 감히 선택하지 못한 길—인류가 정체와 단일 예지자에 의한 멸종(크랄리젝)을 피하도록 3,500년간 극단적 억압과 평화를 강제해 인류의 본능 속에 '확산과 자유의 갈망'을 새기는 황금의 길—을 스스로 짊어집니다.",
+        epigraph: "“나의 피부는 이제 나의 것이 아니다. 나는 인류가 살아남기 위해 반드시 미워해야 할 폭군이 되리라.” — 레토 2세",
+        characters: ["leto2", "ghanima", "faradn", "alia", "paul", "duncan"],
+        planets: ["arrakis"],
+        factions: ["atreides", "corrino", "fremen", "bg"]
+      },
+
+      // ERA 7 (GOD EMPEROR OF DUNE)
+      {
+        id: "ev-leto-peace",
+        era: "era-7",
+        year: "10,219 – 13,724 AG",
+        titleKo: "신황제의 3,500년 통치와 아라키스의 녹화",
+        titleEn: "3,500 Years of Leto's Peace & Green Arrakis",
+        layer: "core",
+        source: "4부 《듄의 신황제》 (1981)",
+        summary: "거대한 모래벌레 형상으로 변이한 레토 2세가 스파이스를 절대 독점하고, 여성 친위대 '어류 대변자(Fish Speakers)'와 수백 명의 던컨 아이다호 골라를 통해 3,500년간 은하계의 우주 여행과 전쟁을 동결시킴.",
+        detail: "이 시기 아라키스는 레토 2세의 전용 사막 '사리르(Sareer)'를 제외하고 온통 숲과 강으로 덮인 푸른 행성이 되었으며, 야생 모래벌레는 모두 멸종했습니다. 레토 2세는 인류가 단 한 명의 예지자에게도 포착되지 않도록 수천 년간 아트레이데스 혈통을 교배해 '예지 면역 유전자'를 완성합니다.",
+        epigraph: "“나는 너희에게 3,500년의 침묵을 주었다. 이제 너희의 뼈 속 깊이 새겨진 교훈은 결코 잊히지 않으리라.” — 신황제의 훔친 일기",
+        characters: ["leto2", "duncan", "siona"],
+        planets: ["arrakis", "ix"],
+        factions: ["atreides", "bg", "guild", "tleilax"]
+      },
+      {
+        id: "ev-siona-test",
+        era: "era-7",
+        year: "c. 13,724 AG",
+        titleKo: "시오나 아트레이데스의 사막 시험과 예지 면역 완성",
+        titleEn: "Siona Atreides Passes the Desert Test",
+        layer: "core",
+        source: "4부 《듄의 신황제》 (1981)",
+        summary: "반군 지도자 시오나 아트레이데스가 레토 2세의 사막 시련을 통과하며, 예지력에 전혀 보이지 않는 새로운 인류 형질이 마침내 완성됨을 입증함.",
+        detail: "레토 2세는 시오나가 자신의 예지 시야에서 완전히 사라져 있음을 확인하고 기뻐합니다. 시오나의 유전자와 익스(Ix)가 개발한 '노-룸(No-room)' 기술이 결합함으로써, 미래의 어떤 예지자나 사냥꾼 기계도 인류 전체를 추적해 멸절시킬 수 없게 됩니다.",
+        epigraph: "“시오나는 내 시야 밖에서 걸어가는 첫 번째 인간이다. 황금의 길은 마침내 안전하다.” — 레토 2세",
+        characters: ["siona", "leto2", "duncan"],
+        planets: ["arrakis", "ix"],
+        factions: ["atreides", "bg"]
+      },
+      {
+        id: "ev-leto2-death",
+        era: "era-7",
+        year: "c. 13,724 – 13,728 AG",
+        titleKo: "아이다호 강 암살 — 신황제 레토 2세의 죽음",
+        titleEn: "Assassination of God Emperor Leto II",
+        layer: "core",
+        source: "4부 《듄의 신황제》 (1981)",
+        summary: "시오나와 던컨 아이다호 골라의 공격으로 레토 2세가 아이다호 강에 추락해 사망함. 그의 몸에서 분리된 모래송어들이 다시 퍼져 아라키스를 사막으로 되돌리고, 인류의 대폭발이 시작됨.",
+        detail: "익스 대사 흐위 노리와의 결혼식 행렬 도중 다리가 파괴되며 레토 2세는 물속으로 떨어집니다. 그의 죽음과 함께 스파이스 공급망이 끊어지며 대기근(Famine Times)이 닥치고, 3,500년간 억눌렸던 수조 명의 인류가 미지의 우주로 쏟아져 나가는 '대이산(The Scattering)'이 폭발합니다. 각 모래벌레 속에는 신황제 의식의 진주(Pearl of Awareness)가 남아 끝없는 꿈을 꾸게 됩니다.",
+        epigraph: "“나의 죽음은 끝이 아니라, 인류가 별들 너머로 흩어지는 해방의 신호탄이다.” — 레토 2세",
+        characters: ["leto2", "siona", "duncan"],
+        planets: ["arrakis"],
+        factions: ["atreides", "bg", "guild", "tleilax"],
+        canonRef: "canon-leto-death-year"
+      },
+
+      // ERA 8 (HERETICS, CHAPTERHOUSE, EXPANDED FINALE)
+      {
+        id: "ev-scattering",
+        era: "era-8",
+        year: "c. 13,728 – 15,200 AG",
+        titleKo: "대기근(Famine Times)과 대이산(The Scattering)",
+        titleEn: "The Famine Times & The Scattering",
+        layer: "core",
+        source: "5부 《듄의 이단자들》 배경사",
+        summary: "신황제 사후 익스의 항법 기계와 노-십(No-ship) 기술이 우주 길드의 독점을 깨뜨리면서, 헤아릴 수 없는 인류가 구제국 바깥의 미지 우주로 대거 이주함.",
+        detail: "대이산은 황금의 길의 궁극적 결실이었습니다. 인류는 이제 수백만 개의 은하와 성단으로 흩어져 어떤 단일 재앙이나 독재자도 전 인류를 멸망시킬 수 없는 다양성을 확보했습니다. 동시에 아라키스는 '라키스(Rakis)'로 불리며 다시 사막과 모래벌레의 행성으로 돌아왔습니다.",
+        epigraph: "“대이산 이후 우주는 더 이상 하나의 지도 위에 그려질 수 없었다.” — 챕터하우스 기록",
+        characters: [],
+        planets: ["arrakis", "ix", "chapterhouse"],
+        factions: ["guild", "bg", "tleilax"]
+      },
+      {
+        id: "ev-heretics",
+        era: "era-8",
+        year: "15,213 – 15,229 AG",
+        titleKo: "아너드 마트레의 귀환, 시아나, 그리고 라키스(듄) 소각",
+        titleEn: "Heretics of Dune & Destruction of Rakis",
+        layer: "core",
+        source: "5부 《듄의 이단자들》 (1984)",
+        summary: "대이산에서 귀환한 호전적 여성 세력 '아너드 마트레'가 구제국을 침공함. 모래벌레와 소통하는 소녀 시아나, 명장 마일즈 테그, 새 던컨 골라가 맞서 싸우지만, 끝내 아너드 마트레가 라키스 행성을 불태워 전멸시킴.",
+        detail: "베네 게세리트 대모 타라자와 다르위 오드라데는 라키스가 파괴되기 직전, 시아나와 함께 단 한 마리의 거대 모래벌레를 탈출시켜 비밀 본부 행성 '챕터하우스'로 이송합니다. 마일즈 테그는 고문 속에서 초고속 시간 가속 능력을 각성해 아너드 마트레의 공격을 막고 장렬히 전사합니다.",
+        epigraph: "“라키스는 불탔으나, 사막의 씨앗은 이미 새로운 땅으로 옮겨졌다.” — 다르위 오드라데",
+        characters: ["odrade", "teg", "duncan"],
+        planets: ["arrakis", "chapterhouse", "tleilax"],
+        factions: ["bg", "hm", "tleilax"]
+      },
+      {
+        id: "ev-chapterhouse",
+        era: "era-8",
+        year: "15,230 – 15,240 AG",
+        titleKo: "챕터하우스의 사막화, 자매단 통합과 이타카호 탈출",
+        titleEn: "Chapterhouse: Dune & Escape of the Ithaca",
+        layer: "core",
+        source: "6부 《듄의 신전》 (1985)",
+        summary: "베네 게세리트가 챕터하우스 행성을 사막으로 개조해 모래벌레와 스파이스 생태계를 부활시킴. 정션 전투에서 오드라데가 전사하고 머벨라가 베네 게세리트와 아너드 마트레를 통합하며, 던컨·시아나·테그 골라는 노-십 '이타카'를 타고 미지의 우주로 탈출함.",
+        detail: "프랭크 허버트가 남긴 마지막 원작 6부의 결말입니다. 머벨라는 두 세력을 하나로 통합해 '새로운 자매단(New Sisterhood)'을 세우지만, 던컨 아이다호와 시아나 일행은 자매단의 통제마저 벗어나 미지의 우주로 도약합니다. 마지막 장면에서 던컨은 거대한 그물을 든 수수께끼의 노부부(다니엘과 마티)를 감지하며 열린 결말로 막을 내립니다.",
+        epigraph: "“사막을 품은 자만이 미래를 품을 수 있다. 이제 우리는 그 누구의 그물에도 걸리지 않는 우주로 나아간다.” — 《듄의 신전》",
+        characters: ["odrade", "murbella", "duncan", "teg"],
+        planets: ["chapterhouse"],
+        factions: ["bg", "hm"],
+        canonRef: "canon-ending"
+      },
+      {
+        id: "ev-kralizec",
+        era: "era-8",
+        year: "c. 15,243 – 15,264 AG",
+        titleKo: "이타카호의 항해, 원작 인물들의 골라 부활과 크랄리젝(최후의 전쟁)",
+        titleEn: "Hunters & Sandworms of Dune — Kralizec",
+        layer: "expanded",
+        source: "《Hunters of Dune》 (2006) & 《Sandworms of Dune》 (2007)",
+        summary: "프랭크 허버트의 유고 메모를 바탕으로 브라이언 허버트·케빈 J. 앤더슨이 집필한 완결 2부작. 아너드 마트레가 도망쳐 온 진정한 적이 살아남은 기계 제국(옴니우스와 에라스무스)임이 밝혀지고, 최후의 전쟁 크랄리젝이 벌어짐.",
+        detail: "노-십 이타카 안에서 폴, 차니, 제시카, 레토 2세, 웰링턴 유에 등 과거 핵심 인물들의 골라가 부활합니다. 결국 궁극의 퀴사츠 해더락으로 밝혀진 던컨 아이다호가 인간과 기계의 융합을 선택하고, 오라클 오브 타임이 옴니우스를 소멸시키며 1만 5천 년 대서사가 막을 내립니다. (단, 원작 순수주의자들 사이에서는 다니엘과 마티의 정체 해석을 두고 활발한 논쟁이 존재합니다.)",
+        epigraph: "“시작과 끝은 하나의 원으로 맞닿아 있었다.” — 《Sandworms of Dune》",
+        characters: ["duncan", "murbella", "paul", "leto2"],
+        planets: ["chapterhouse", "arrakis"],
+        factions: ["bg", "hm", "atreides"],
+        canonRef: "canon-ending"
+      }
+    ];
+
+    // =========================================================================
+    // 2. FACTIONS & HOUSES SWIMLANE DATA (8 Factions x 8 Eras)
+    // =========================================================================
+    const FACTIONS = [
+      {
+        id: "atreides",
+        nameKo: "아트레이데스 가문",
+        nameEn: "House Atreides",
+        color: "#1B5572",
+        eras: {
+          "era-1": { status: "dormant", label: "고대 혈통", desc: "그리스 아가멤논 혈통을 자처하는 고대 가문의 기원." },
+          "era-2": { status: "rising", label: "성전의 영웅", desc: "확장 설정 기준 보리안 아트레이데스가 버틀러 지하드의 영웅으로 부상하며 하코넨과 숙원 시작." },
+          "era-3": { status: "origin", label: "칼라단 정착", desc: "물의 행성 칼라단을 봉토로 삼아 명예와 충성의 가풍을 확립." },
+          "era-4": { status: "rising", label: "랜드스라드 인기", desc: "레토 1세의 덕망이 황제를 위협할 수준에 이르며 아라키스 함정의 표적이 됨." },
+          "era-5": { status: "apex", label: "제국 황조 등극", desc: "폴 무아딥이 코리노 황조를 무너뜨리고 아트레이데스 제국을 개창함." },
+          "era-6": { status: "shift", label: "섭정기 내홍", desc: "알리아의 빙의 타락을 거쳐 레토 2세가 황금의 길을 위해 왕좌를 계승." },
+          "era-7": { status: "apex", label: "신황제 3,500년", desc: "레토 2세의 절대 통치. 가니마 혈통을 통해 예지 면역 유전자(시오나)가 완성됨." },
+          "era-8": { status: "shift", label: "혈통의 확산", desc: "가문 체제는 해체되었으나 시오나·테그·오드라데 등 아트레이데스 유전자가 온 우주로 확산됨." }
+        }
+      },
+      {
+        id: "harkonnen",
+        nameKo: "하코넨 가문",
+        nameEn: "House Harkonnen",
+        color: "#8B3226",
+        eras: {
+          "era-1": { status: "dormant", label: "미등장", desc: "공식 연대기 기록 이전." },
+          "era-2": { status: "decline", label: "코린의 오명", desc: "코린 전투 이후 비겁자로 낙인찍히며 랑키베일로 추방(확장 설정). 아트레이데스와 1만 년 칸리 시작." },
+          "era-3": { status: "rising", label: "자매단 침투", desc: "발리아 하코넨이 베네 게세리트 대모에 오르며 가문 재건의 발판 마련(《듄: 프로퍼시》)." },
+          "era-4": { status: "apex", label: "스파이스 부 축적", desc: "80년간 아라키스 준봉토를 통치하며 막대한 부와 기에디 프라임 산업력을 구축." },
+          "era-5": { status: "decline", label: "아라킨 멸문", desc: "블라디미르 남작, 라반, 페이드-로타가 아라킨 결전에서 모두 사망하며 가문 몰락." },
+          "era-6": { status: "shift", label: "내면의 그림자", desc: "가문은 사라졌으나 제시카를 통해 이어진 혈통과 알리아에 빙의된 남작의 기억이 위협으로 작용." },
+          "era-7": { status: "dormant", label: "역사 속으로", desc: "기에디 프라임은 '감무(Gammu)'로 개명되어 흔적만 남음." },
+          "era-8": { status: "dormant", label: "감무의 유산", desc: "구 기에디 프라임(감무)이 베네 게세리트의 골라 훈련 기지로 쓰임." }
+        }
+      },
+      {
+        id: "corrino",
+        nameKo: "코리노 황조",
+        nameEn: "House Corrino",
+        color: "#A86B1C",
+        eras: {
+          "era-1": { status: "dormant", label: "버틀러 계보", desc: "구제국 귀족 연맹 세력." },
+          "era-2": { status: "apex", label: "황조 개창", desc: "88 BG 코린 전투의 승리로 '코리노' 성씨를 얻고 황금 사자 왕좌를 세움." },
+          "era-3": { status: "apex", label: "대협약 체제", desc: "우주 길드·랜드스라드와 함께 제국 질서를 확립하고 사다우카 군단을 보유." },
+          "era-4": { status: "apex", label: "1만 년 파디샤", desc: "81대 샤담 4세까지 1만 년간 우주 제국을 통치. 수도 살루사 세쿤두스에서 카이타인으로 천도." },
+          "era-5": { status: "decline", label: "왕좌 상실·유배", desc: "10,193 AG 아라킨 패배로 샤담 4세가 살루사 세쿤두스로 유배됨." },
+          "era-6": { status: "shift", label: "아트레이데스 합류", desc: "파라든 코리노가 가니마와 혼인하며 코리노 혈통이 아트레이데스 계보로 통합됨." },
+          "era-7": { status: "dormant", label: "해체", desc: "독립 왕조로서의 권력은 완전히 소멸." },
+          "era-8": { status: "dormant", label: "역사의 기록", desc: "고대 제국의 상징으로만 회자됨." }
+        }
+      },
+      {
+        id: "bg",
+        nameKo: "베네 게세리트",
+        nameEn: "Bene Gesserit",
+        color: "#5D3A5E",
+        eras: {
+          "era-1": { status: "dormant", label: "로삭의 마녀단", desc: "초기 정신 능력자 집단의 기원." },
+          "era-2": { status: "origin", label: "교단 맹아", desc: "기계 금지 이후 인간 정신·신체 수련의 토대 형성." },
+          "era-3": { status: "rising", label: "자매단 창립", desc: "월락 IX를 본부로 진실 감별사·미시오나리아 프로텍티바·유전 계획 개시." },
+          "era-4": { status: "apex", label: "막후의 설계자", desc: "1만 년간 황실과 대가문의 혼인을 조종하며 퀴사츠 해더락 탄생을 1세대 앞둠." },
+          "era-5": { status: "decline", label: "계획의 이탈", desc: "제시카의 반항과 폴의 독자적 각성으로 1만 년 유전 계획의 통제권을 상실." },
+          "era-6": { status: "decline", label: "영향력 위축", desc: "제시카가 교단으로 복귀해 파라든을 훈련시키나, 레토 2세의 등극을 막지 못함." },
+          "era-7": { status: "decline", label: "신황제의 예속", desc: "3,500년간 레토 2세에게 스파이스 배급을 의존하며 생존과 성찰의 시기를 보냄." },
+          "era-8": { status: "shift", label: "신전과 통합", desc: "챕터하우스에서 사막을 부활시키고, 머벨라 아래 아너드 마트레와 '신 자매단'으로 통합." }
+        }
+      },
+      {
+        id: "fremen",
+        nameKo: "프레멘",
+        nameEn: "Fremen",
+        color: "#2D6A4F",
+        eras: {
+          "era-1": { status: "origin", label: "젠수니 유랑", desc: "1,381 BG 분열 이후 여러 행성을 떠돌며 자유와 생존의 신앙을 다짐." },
+          "era-2": { status: "origin", label: "아라키스 정착", desc: "사막 행성 아라키스에 정착해 스틸슈트와 모래벌레 탑승 기술을 발전시킴." },
+          "era-3": { status: "origin", label: "사막의 은둔자", desc: "제국의 눈을 피해 깊은 사막의 시에치(Sietch)에서 공동체 유지." },
+          "era-4": { status: "rising", label: "생태 변환 꿈", desc: "파르도트 카인즈·리에트 카인즈와 함께 아라키스를 낙원으로 바꿀 장기 생태 계획 추진." },
+          "era-5": { status: "apex", label: "은하 정복 군단", desc: "폴 무아딥을 메시아로 받들어 사다우카를 격파하고 12년간 은하계 지하드를 수행." },
+          "era-6": { status: "decline", label: "전통의 붕괴", desc: "도시화와 사막 녹화로 인해 옛 물의 규율과 전사 정신이 급격히 퇴색함." },
+          "era-7": { status: "decline", label: "박물관 프레멘", desc: "레토 2세 치하에서 진정한 사막이 사라지며 형식만 남은 '박물관 프레멘'으로 전락." },
+          "era-8": { status: "shift", label: "사제단과 유산", desc: "라키스의 분열된 사제단으로 남았으나, 시아나의 혈통과 대이산 속에 정신이 계승됨." }
+        }
+      },
+      {
+        id: "guild",
+        nameKo: "우주 길드",
+        nameEn: "Spacing Guild",
+        color: "#384F70",
+        eras: {
+          "era-1": { status: "dormant", label: "미등장", desc: "구식 아광속·위험한 초공간 항해 시대." },
+          "era-2": { status: "origin", label: "폴드스페이스 실험", desc: "홀츠만 엔진을 이용한 초기 초공간 도약 연구." },
+          "era-3": { status: "apex", label: "길드 창립 (1 AG)", desc: "스파이스 변이 항법사를 통해 성간 수송·은행 독점 확립. 제국력 원년 선포." },
+          "era-4": { status: "apex", label: "1만 년 독점", desc: "황제조차 함부로 할 수 없는 성간 운송의 절대 중립 권력으로 군림." },
+          "era-5": { status: "decline", label: "폴에게 굴복", desc: "스파이스 파괴 위협 앞에 무릎 꿇고 아트레이데스 제국의 수송 수단으로 전락." },
+          "era-6": { status: "decline", label: "음모 실패", desc: "반폴 음모 실패 이후 제국 내 입지가 더욱 약화됨." },
+          "era-7": { status: "decline", label: "스파이스 배급", desc: "레토 2세의 스파이스 독점 아래 철저히 통제되며 익스의 항법 기계 개발로 위협받음." },
+          "era-8": { status: "decline", label: "독점 붕괴", desc: "익스의 노-십 항법 기계 보급으로 1만 3천 년 독점이 완전히 종식됨." }
+        }
+      },
+      {
+        id: "tleilax",
+        nameKo: "베네 틀레일락수",
+        nameEn: "Bene Tleilax",
+        color: "#6C5B3E",
+        eras: {
+          "era-1": { status: "dormant", label: "미등장", desc: "기록 없음." },
+          "era-2": { status: "origin", label: "틀룰락사 상인", desc: "확장 설정 기준 장기 배양으로 부를 축적한 비밀주의 집단." },
+          "era-3": { status: "origin", label: "유전공학 은둔", desc: "외부와 단절된 채 생물공학·아크솔로틀 탱크 기술 개발." },
+          "era-4": { status: "rising", label: "페이스 댄서·골라", desc: "변신 암살자(페이스 댄서)와 복제인간(골라)을 제국에 공급하며 음모에 가담." },
+          "era-5": { status: "rising", label: "헤이트 골라 성공", desc: "던컨 아이다호의 기억을 복원한 최초의 완전 골라 '헤이트' 제작에 성공." },
+          "era-6": { status: "origin", label: "기회 엿보기", desc: "제국 변동기 동안 기술을 숨기며 세력 보존." },
+          "era-7": { status: "rising", label: "인공 스파이스", desc: "신황제에게 수백 명의 던컨 골라를 공급하며 마침내 아크솔로틀 탱크로 인공 멜란지 합성 성공." },
+          "era-8": { status: "decline", label: "본성 파괴", desc: "아너드 마트레의 침공으로 틀레일락수 행성이 초토화되고, 마스터 시테일 등 극소수만 생존." }
+        }
+      },
+      {
+        id: "hm",
+        nameKo: "아너드 마트레",
+        nameEn: "Honored Matres",
+        color: "#7A2036",
+        eras: {
+          "era-1": { status: "dormant", label: "미존재", desc: "아직 탄생하지 않음." },
+          "era-2": { status: "dormant", label: "미존재", desc: "아직 탄생하지 않음." },
+          "era-3": { status: "dormant", label: "미존재", desc: "아직 탄생하지 않음." },
+          "era-4": { status: "dormant", label: "미존재", desc: "아직 탄생하지 않음." },
+          "era-5": { status: "dormant", label: "미존재", desc: "아직 탄생하지 않음." },
+          "era-6": { status: "dormant", label: "미존재", desc: "아직 탄생하지 않음." },
+          "era-7": { status: "origin", label: "기원 형성", desc: "어류 대변자(Fish Speakers)와 대이산으로 떠난 베네 게세리트 분파가 먼 훗날 기원이 됨." },
+          "era-8": { status: "shift", label: "침공과 통합", desc: "미지 우주에서 '무언가'를 피해 귀환해 라키스를 불태웠으나, 결국 머벨라 아래 베네 게세리트와 통합됨." }
+        }
+      }
+    ];
+
+    // =========================================================================
+    // 3. LINEAGE CHARACTERS, PLANETS, GLOSSARY, CANON NOTES
+    // =========================================================================
+    const CHARACTERS = {
+      baron: {
+        id: "baron", nameKo: "블라디미르 하코넨", nameEn: "Baron Vladimir Harkonnen",
+        lifespan: "10,110 – 10,193 AG", house: "하코넨 가문", color: "#8B3226",
+        x: 16, y: 24,
+        summary: "하코넨 가문의 잔혹한 남작이자 레이디 제시카의 친부(비밀). 황제와 결탁해 아트레이데스 가문을 함정에 빠뜨렸으나 아라킨 결전에서 어린 손녀 알리아의 곰 자바르에 사망함.",
+        events: ["ev-prelude-houses", "ev-fall-of-arrakeen", "ev-battle-of-arrakeen", "ev-alia-abomination"]
+      },
+      mohiam: {
+        id: "mohiam", nameKo: "가이우스 헬렌 모히암", nameEn: "Gaius Helen Mohiam",
+        lifespan: "c. 10,100 – 10,207 AG", house: "베네 게세리트", color: "#5D3A5E",
+        x: 200, y: 24,
+        summary: "황제의 진실 감별사(Truthsayer)이자 제시카의 스승. 폴에게 곰 자바르 시험을 치렀으며, 훗날 반폴 음모에 가담했다가 스틸가에게 처형됨.",
+        events: ["ev-great-schools", "ev-paul-birth", "ev-arrakis-move", "ev-dune-messiah"]
+      },
+      leto1: {
+        id: "leto1", nameKo: "레토 아트레이데스 1세", nameEn: "Duke Leto Atreides I",
+        lifespan: "10,140 – 10,191 AG", house: "아트레이데스 가문", color: "#1B5572",
+        x: 16, y: 128,
+        summary: "칼라단의 고결한 공작이자 폴의 아버지. 아라키스가 함정임을 알면서도 프레멘 동맹을 모색하다 유에의 배신으로 비극적 최후를 맞음.",
+        events: ["ev-prelude-houses", "ev-caladan-trilogy", "ev-arrakis-move", "ev-fall-of-arrakeen"]
+      },
+      jessica: {
+        id: "jessica", nameKo: "레이디 제시카", nameEn: "Lady Jessica",
+        lifespan: "10,154 – 10,256 AG", house: "베네 게세리트 / 아트레이데스", color: "#5D3A5E",
+        x: 200, y: 128,
+        summary: "레토 1세의 애첩이자 베네 게세리트 수녀. 교단의 명령을 어기고 아들 폴을 낳아 1만 년 유전 계획을 뒤바꾸었으며, 아라키스에서 프레멘 대모가 됨.",
+        events: ["ev-paul-birth", "ev-arrakis-move", "ev-fall-of-arrakeen", "ev-alia-abomination"]
+      },
+      paul: {
+        id: "paul", nameKo: "폴 아트레이데스 (무아딥)", nameEn: "Paul Atreides / Muad'Dib",
+        lifespan: "10,175 – 10,219 AG", house: "아트레이데스 제국", color: "#1B5572",
+        x: 16, y: 232,
+        summary: "1부 《듄》의 주인공이자 퀴사츠 해더락. 프레멘을 이끌고 황제에 올랐으나 610억이 희생된 지하드와 황금의 길의 공포 앞에서 사막으로 물러남. 훗날 눈먼 '설교자'로 돌아와 최후를 맞음.",
+        events: ["ev-paul-birth", "ev-arrakis-move", "ev-battle-of-arrakeen", "ev-muaddib-jihad", "ev-dune-messiah", "ev-alia-abomination"]
+      },
+      chani: {
+        id: "chani", nameKo: "차니", nameEn: "Chani",
+        lifespan: "c. 10,176 – 10,207 AG", house: "프레멘", color: "#A86B1C",
+        x: 200, y: 232,
+        summary: "행성 생태학자 리에트 카인즈의 딸이자 폴 무아딥의 진정한 반려. 쌍둥이 레토 2세와 가니마를 출산하던 중 세상을 떠남.",
+        events: ["ev-fall-of-arrakeen", "ev-battle-of-arrakeen", "ev-dune-messiah"]
+      },
+      irulan: {
+        id: "irulan", nameKo: "이룰란 코리노 공주", nameEn: "Princess Irulan Corrino",
+        lifespan: "10,162 – 10,248 AG", house: "코리노 / 베네 게세리트", color: "#8B3226",
+        x: 384, y: 232,
+        summary: "샤담 4세의 장녀이자 폴의 정략 황후. 역사가로서 《무아딥 연대기》 등 수많은 저술을 남겼으며, 차니 사후 쌍둥이를 헌신적으로 양육함.",
+        events: ["ev-battle-of-arrakeen", "ev-dune-messiah", "ev-winds-of-dune"]
+      },
+      alia: {
+        id: "alia", nameKo: "알리아 아트레이데스", nameEn: "Alia Atreides",
+        lifespan: "10,191 – 10,219 AG", house: "아트레이데스 제국", color: "#5D3A5E",
+        x: 568, y: 232,
+        summary: "폴의 여동생. 태아 때 생명의 물에 노출되어 조상의 기억을 안고 태어났으며, 폴의 실종 후 섭정으로 통치하다 블라디미르 하코넨의 기억에 잠식되어 비극적 최후를 맞음.",
+        events: ["ev-fall-of-arrakeen", "ev-dune-messiah", "ev-alia-abomination"]
+      },
+      leto2: {
+        id: "leto2", nameKo: "레토 아트레이데스 2세 (신황제)", nameEn: "God Emperor Leto II",
+        lifespan: "10,207 – 13,724/8 AG", house: "아트레이데스 제국", color: "#A86B1C",
+        x: 16, y: 336,
+        summary: "폴과 차니의 아들. 모래송어와 융합해 3,500년간 모래벌레 신황제로 군림하며 인류의 멸종을 막는 '황금의 길'을 완성한 뒤 스스로 설계한 암살로 죽음을 맞음.",
+        events: ["ev-leto2-golden-path", "ev-leto-peace", "ev-siona-test", "ev-leto2-death"]
+      },
+      ghanima: {
+        id: "ghanima", nameKo: "가니마 아트레이데스", nameEn: "Ghanima Atreides",
+        lifespan: "10,207 – c. 10,300 AG", house: "아트레이데스", color: "#1B5572",
+        x: 200, y: 336,
+        summary: "레토 2세의 쌍둥이 여동생. 오빠와 달리 인간으로 남아 파라든 코리노와 혼인함으로써 3,500년 뒤 시오나로 이어지는 아트레이데스 혈통의 어머니가 됨.",
+        events: ["ev-alia-abomination", "ev-leto2-golden-path"]
+      },
+      faradn: {
+        id: "faradn", nameKo: "파라든 코리노", nameEn: "Farad'n Corrino",
+        lifespan: "10,198 – c. 10,290 AG", house: "코리노 가문", color: "#8B3226",
+        x: 384, y: 336,
+        summary: "샤담 4세의 외손자. 제시카에게 베네 게세리트 훈련을 받은 뒤 가니마의 반려이자 레토 2세의 왕실 서기관(하르크 알-아다)이 됨.",
+        events: ["ev-leto2-golden-path"]
+      },
+      siona: {
+        id: "siona", nameKo: "시오나 아트레이데스", nameEn: "Siona Atreides",
+        lifespan: "c. 13,700 – 13,800 AG", house: "아트레이데스 (3,500년 후)", color: "#1B5572",
+        x: 200, y: 444,
+        summary: "레토 2세가 3,500년 유전 계획으로 탄생시킨 최초의 '예지 면역' 인간. 신황제를 암살하고 던컨 아이다호 골라와 결합해 후대 인류 전체에 예지 면역 유전자를 전파함.",
+        events: ["ev-siona-test", "ev-leto2-death"]
+      },
+      odrade: {
+        id: "odrade", nameKo: "다르위 오드라데", nameEn: "Mother Superior Darwi Odrade",
+        lifespan: "c. 15,170 – 15,240 AG", house: "베네 게세리트 (아트레이데스 계보)", color: "#5D3A5E",
+        x: 384, y: 444,
+        summary: "명장 마일즈 테그의 딸이자 5·6부의 핵심 대모. 아너드 마트레의 침공 속에서 챕터하우스 사막화와 자매단 통합을 설계하고 정션 전투에서 장렬히 전사함.",
+        events: ["ev-heretics", "ev-chapterhouse"]
+      },
+      duncan: {
+        id: "duncan", nameKo: "던컨 아이다호 (불멸의 골라)", nameEn: "Duncan Idaho (Original & Gholas)",
+        lifespan: "10,146 AG – 15,264+ AG", house: "아트레이데스 / 골라 계보", color: "#A86B1C",
+        x: 568, y: 336,
+        summary: "원작 1부부터 6부까지 유일하게 전 권에 등장하는 인물. 아라킨 함락 때 전사했으나 틀레일락수 골라(헤이트, 신황제의 수백 명 골라, 5·6부의 12번째 골라)로 5천 년간 되살아나 인류사의 산증인이 됨.",
+        events: ["ev-arrakis-move", "ev-dune-messiah", "ev-leto-peace", "ev-leto2-death", "ev-heretics", "ev-chapterhouse", "ev-kralizec"]
+      },
+      teg: {
+        id: "teg", nameKo: "마일즈 테그", nameEn: "Bashar Miles Teg",
+        lifespan: "c. 14,930 – 15,229 AG (+골라)", house: "베네 게세리트 (아트레이데스 계보)", color: "#1B5572",
+        x: 568, y: 444,
+        summary: "아트레이데스 혈통의 전설적 멘타트 장군이자 오드라데의 아버지. 라키스 방어전에서 초고속 가속 능력을 각성했으며, 6부에서 어린 골라로 부활해 이타카호와 함께 탈출함.",
+        events: ["ev-heretics", "ev-chapterhouse"]
+      },
+      murbella: {
+        id: "murbella", nameKo: "머벨라", nameEn: "Murbella",
+        lifespan: "c. 15,205 – 15,264+ AG", house: "신 자매단 (통합 대모)", color: "#7A2036",
+        x: 16, y: 444,
+        summary: "원래 아너드 마트레였으나 베네 게세리트 훈련을 받고 양대 조직의 기억과 능력을 모두 계승하여, 6부 말미에 통합된 '신 자매단'의 초대 대모에 오름.",
+        events: ["ev-chapterhouse", "ev-kralizec"]
+      }
+    };
+
+    const LINEAGE_EDGES = [
+      { from: "baron", to: "jessica", style: "dashed", label: "비밀 친부" },
+      { from: "mohiam", to: "jessica", style: "dotted", label: "스승/교단" },
+      { from: "leto1", to: "paul", style: "solid" },
+      { from: "jessica", to: "paul", style: "solid" },
+      { from: "leto1", to: "alia", style: "solid" },
+      { from: "jessica", to: "alia", style: "solid" },
+      { from: "paul", to: "leto2", style: "solid" },
+      { from: "chani", to: "leto2", style: "solid" },
+      { from: "paul", to: "ghanima", style: "solid" },
+      { from: "chani", to: "ghanima", style: "solid" },
+      { from: "ghanima", to: "siona", style: "dashed", label: "3,500년" },
+      { from: "faradn", to: "siona", style: "dashed" },
+      { from: "siona", to: "odrade", style: "dashed", label: "1,500년" },
+      { from: "teg", to: "odrade", style: "solid", label: "부녀" },
+      { from: "duncan", to: "siona", style: "dotted", label: "결합" }
+    ];
+
+    const PLANETS = [
+      {
+        id: "arrakis", nameKo: "아라키스 (듄 / 라키스)", nameEn: "Arrakis / Dune / Rakis",
+        biome: "극건조 사막 → 녹화(신황제기) → 사막 복귀 → 소각",
+        rulers: "하코넨 → 아트레이데스 → 신황제 → 사제단 (15,229 AG 파괴)",
+        desc: "우주에서 유일하게 천연 스파이스 멜란지가 생산되는 행성. 거대 모래벌레와 프레멘의 터전이자 제국 역사의 중심축."
+      },
+      {
+        id: "caladan", nameKo: "칼라단 (단)", nameEn: "Caladan / Dan",
+        biome: "온대 해양·풍요로운 물의 행성",
+        rulers: "아트레이데스 가문 (26세대 통치)",
+        desc: "폴 아트레이데스의 고향. 광활한 바다와 농경지가 펼쳐져 있으며, 10,191 AG 아라키스 이주 후 제시카가 말년을 보낸 곳."
+      },
+      {
+        id: "giedi", nameKo: "기에디 프라임 (감무)", nameEn: "Giedi Prime / Gammu",
+        biome: "중공업 오염 행성 → 훗날 녹지 회복",
+        rulers: "하코넨 가문 → 베네 게세리트 기지(감무)",
+        desc: "하코넨 가문의 어둡고 잔혹한 산업 본성. 신황제기 이후 '감무'로 개명되어 5부에서 던컨 골라가 훈련받는 무대가 됨."
+      },
+      {
+        id: "salusa", nameKo: "살루사 세쿤두스", nameEn: "Salusa Secundus",
+        biome: "핵전쟁으로 황폐화된 지옥 행성",
+        rulers: "코리노 황조 (구 수도 / 사다우카 훈련지)",
+        desc: "버틀러 지하드 시기 귀족 연맹의 수도였으나 핵공격으로 황폐화됨. 황제의 정예 병사 사다우카를 길러내는 극한 수용소 행성."
+      },
+      {
+        id: "kaitain", nameKo: "카이타인", nameEn: "Kaitain",
+        biome: "화려한 제국 수도 행성",
+        rulers: "코리노 황조 (황금 사자 왕좌)",
+        desc: "살루사 세쿤두스 붕괴 이후 1만 년간 코리노 파디샤 황제들이 머문 제국의 심장부. 폴 즉위 후 아라키스에 수도 지위를 넘김."
+      },
+      {
+        id: "wallach", nameKo: "월락 IX", nameEn: "Wallach IX",
+        biome: "한랭하고 엄숙한 수도원 행성",
+        rulers: "베네 게세리트 (구 본부)",
+        desc: "수천 년간 베네 게세리트 모원(Mother School)이 자리했던 행성. 제시카와 이룰란 등 수많은 자매들이 이곳에서 훈련받음."
+      },
+      {
+        id: "chapterhouse", nameKo: "챕터하우스", nameEn: "Chapterhouse",
+        biome: "온대 과수원 → 의도적 사막화(신 아라키스)",
+        rulers: "베네 게세리트 / 신 자매단",
+        desc: "라키스 파괴 이후 베네 게세리트의 숨겨진 성소. 마지막 모래벌레의 모래송어를 풀어 행성 전체를 새로운 '듄'으로 개조함."
+      },
+      {
+        id: "ix", nameKo: "익스 & 틀레일락스", nameEn: "Ix & Tleilax",
+        biome: "지하 기계 문명 / 폐쇄적 생물공학 행성",
+        rulers: "익스 기술관료 / 베네 틀레일락수",
+        desc: "버틀러 지하드 계율의 경계를 넘나드는 두 기술 세력. 익스는 노-십과 항법 기계를, 틀레일락수는 골라와 인공 스파이스를 개발함."
+      }
+    ];
+
+    const GLOSSARY = [
+      { termKo: "스파이스 멜란지", termEn: "Spice Melange", cat: "생태·자원", desc: "아라키스 모래벌레의 생애 주기에서 생성되는 노화 방지·인지 증폭 물질. 우주 길드 항법사의 초공간 항해와 베네 게세리트 예지 능력의 필수 자원." },
+      { termKo: "퀴사츠 해더락", termEn: "Kwisatz Haderach", cat: "교단·유전", desc: "‘길의 단축’을 뜻하는 고대어. 베네 게세리트가 90세대 유전 계획으로 탄생시키려 한, 남녀 양계 조상의 기억과 미래를 모두 보는 초월적 남성 예지자." },
+      { termKo: "황금의 길", termEn: "The Golden Path", cat: "철학·역사", desc: "레토 2세가 인류의 궁극적 멸종을 막기 위해 설계한 3,500년의 가혹한 생존 전략. 예지 면역 유전자와 대이산(확산 본능)을 인류에 각인시킴." },
+      { termKo: "버틀러 지하드", termEn: "Butlerian Jihad", cat: "철학·역사", desc: "201–108 BG에 벌어진 생각하는 기계에 맞선 성전. 이후 제국 전역에서 컴퓨터와 인공지능 제작이 영구 금지됨." },
+      { termKo: "대이산", termEn: "The Scattering", cat: "철학·역사", desc: "신황제 레토 2세 사후(13,728 AG~), 억눌렸던 수조 명의 인류가 노-십을 타고 구제국 바깥 미지의 우주로 대거 이주한 사건." },
+      { termKo: "골라", termEn: "Ghola", cat: "기술·교단", desc: "틀레일락수의 아크솔로틀 탱크에서 죽은 자의 세포로 복제한 인간. 원래는 과거 기억이 없으나 던컨 아이다호 '헤이트' 이후 원기억 각성법이 발견됨." },
+      { termKo: "아크솔로틀 탱크", termEn: "Axlotl Tank", cat: "기술·교단", desc: "골라와 인공 스파이스를 배양하는 틀레일락수의 생체 배양조. 5부 《듄의 이단자들》에서 그 충격적인 생물학적 정체가 밝혀짐." },
+      { termKo: "랜드스라드 & CHOAM", termEn: "Landsraad & CHOAM", cat: "정치·경제", desc: "랜드스라드는 제국 대가문들의 의회이며, CHOAM은 스파이스를 포함한 전 우주 상업을 총괄하는 거대 독점 주식회사." },
+      { termKo: "곰 자바르", termEn: "Gom Jabbar", cat: "교단·유전", desc: "베네 게세리트가 사용하는 즉사 독바늘. 고통의 상자와 함께 본능을 이성으로 통제하는 '인간'과 '동물'을 가려내는 시험에 쓰임." },
+      { termKo: "멘타트", termEn: "Mentat", cat: "기술·교단", desc: "컴퓨터가 금지된 세계에서 인간의 두뇌를 극한으로 훈련해 초고속 연산·전략 분석을 수행하는 '인간 컴퓨터'." },
+      { termKo: "노-십 / 노-룸", termEn: "No-ship / No-room", cat: "기술·교단", desc: "익스가 개발한 차폐 기술. 내부에 있는 인물과 물체를 어떤 예지자의 시야에서도 완전히 감추며, 우주 길드 없이 초공간 항해를 가능케 함." },
+      { termKo: "어보미네이션", termEn: "Abomination", cat: "교단·유전", desc: "태아 시절부터 깨어나 자아를 확립하기 전에 조상들의 기억(Other Memory)에 잠식당한 존재. 알리아가 대표적 사례." },
+      { termKo: "크랄리젝", termEn: "Kralizec", cat: "철학·역사", desc: "‘태풍의 전쟁’ 또는 ‘우주 종말의 전투’를 뜻하는 예언. 레토 2세가 황금의 길을 통해 인류를 대비시키고자 한 최후의 위협." },
+      { termKo: "BG / AG 연호", termEn: "Before / After Guild", cat: "철학·역사", desc: "우주 길드 창립 시점(1 AG)을 기준으로 삼는 제국 공식 역법. 원작 1부 《듄》의 시작은 10,191 AG." }
+    ];
+
+    const CANON_NOTES = [
+      {
+        id: "canon-ad-conversion",
+        titleKo: "1 AG는 서기(AD) 몇 년인가?",
+        titleEn: "Converting 1 AG to Earth Calendar (AD)",
+        tag: "연대 불일치",
+        original: "《듄》 부록 II는 버틀러 지하드(201–108 BG) 이전 약 110세기(11,000년)의 심우주 진출을 언급합니다. 1960년대 우주 시대를 기점으로 계산하면 1 AG ≈ 서기 13,160년, 1부 《듄》(10,191 AG) ≈ 서기 23,351년경이 됩니다.",
+        otherLabel: "《The Dune Encyclopedia》(1984)",
+        other: "윌리스 맥넬리가 편찬한 《듄 백과사전》은 제2차 세계대전을 14,225 BG로 배치하여 1 AG ≈ 서기 16,170년으로 계산합니다. 원작 부록과 약 3,000년의 차이가 발생합니다."
+      },
+      {
+        id: "canon-butlerian",
+        titleKo: "버틀러 지하드: 철학적 각성 vs 로봇 전쟁",
+        titleEn: "Nature of the Butlerian Jihad",
+        tag: "세계관 해석",
+        original: "프랭크 허버트의 원작에서 버틀러 지하드는 AI의 반란이라기보다, '기계에 사고를 위탁하며 나태해진 인간 스스로를 해방하기 위한 철학적·종교적 성전'의 뉘앙스가 강합니다.",
+        otherLabel: "확장 세계관 (《Legends of Dune》)",
+        other: "브라이언 허버트·케빈 J. 앤더슨은 이를 AI '옴니우스'와 독립 로봇 '에라스무스', 사이보그 '타이탄'이 인류를 노예화하고 세레나 버틀러가 반기를 드는 대규모 스페이스 오페라 기계 전쟁으로 구체화했습니다."
+      },
+      {
+        id: "canon-leto-death-year",
+        titleKo: "신황제 레토 2세의 사망 연도 (13,724 vs 13,728 AG)",
+        titleEn: "Exact Year of Leto II's Death",
+        tag: "연대 불일치",
+        original: "4부 《듄의 신황제》 본문에는 레토 2세가 즉위(10,219 AG) 후 3,508년간 통치했다고 언급되므로 단순 합산 시 13,727~13,728 AG가 됩니다.",
+        otherLabel: "《듄 백과사전》 및 2차 연표",
+        other: "《듄 백과사전》과 다수의 팬 연표는 레토 2세의 사망을 13,724 AG 또는 13,725 AG로 표기합니다. 또한 5부 《이단자들》(15,229 AG)에서는 백과사전 편집자 하디 베노토가 이미 수 세기 전 인물인 반면, 백과사전 자체는 15,540 AG 출간으로 설정되어 모순이 생깁니다."
+      },
+      {
+        id: "canon-villeneuve-compression",
+        titleKo: "영화 《듄: 파트 1–2》의 시간 압축과 알리아",
+        titleEn: "Villeneuve Films Time Compression",
+        tag: "영상화 각색",
+        original: "원작 1부 《듄》은 10,191 AG부터 10,193 AG까지 약 2~3년에 걸쳐 진행됩니다. 제시카는 사막에서 알리아를 출산하며, 아라킨 결전 때 두 살배기 알리아가 직접 블라디미르 남작을 곰 자바르로 살해합니다.",
+        otherLabel: "드니 빌뇌브 《파트 1》(2021) · 《파트 2》(2024)",
+        other: "영화는 전체 사건을 제시카의 임신 기간(약 8~9개월) 안으로 압축했습니다. 이에 따라 알리아는 아직 태중에 있는 상태로 제시카와 텔레파시 소통만 하며, 남작은 폴이 직접 처단하고, 차니는 폴의 메시아화에 반대하며 홀로 사막으로 떠납니다."
+      },
+      {
+        id: "canon-part3-messiah",
+        titleKo: "《듄: 파트 3》(2026)와 원작 《듄의 메시아》",
+        titleEn: "Dune: Part Three vs Dune Messiah",
+        tag: "영상화 각색",
+        original: "원작 2부 《듄의 메시아》는 아라킨 결전 12년 뒤(c. 10,205–10,207 AG)를 배경으로, 폴과 차니의 오랜 동거, 이룰란의 피임약 음모, 틀레일락수 페이스 댄서 스키테일과 헤이트 골라의 내면 갈등을 밀도 높게 그립니다.",
+        otherLabel: "드니 빌뇌브 《듄: 파트 3》(2026)",
+        other: "파트 2 말미에 바뀐 차니의 행적과 알리아의 출생 시점을 이어받아, 원작 《듄의 메시아》의 시간대와 인물 관계를 영화 3부작 고유의 서사 흐름에 맞게 재구성했습니다."
+      },
+      {
+        id: "canon-prophecy",
+        titleKo: "HBO 《듄: 프로퍼시》와 《Sisterhood of Dune》",
+        titleEn: "Dune: Prophecy vs Great Schools Trilogy",
+        tag: "영상화 각색",
+        original: "브라이언 허버트의 《Sisterhood of Dune》(c. 5 BG)에서는 발리아 하코넨이 로삭 행성의 자매단에서 라켈라 베르토-아니룰 대모를 계승하고, 살바도르·로데릭 코리노 황제와 대립합니다.",
+        otherLabel: "HBO 《듄: 프로퍼시》(2024)",
+        other: "드라마는 빌뇌브 영화 세계관과 미학을 통일하면서, 오리지널 캐릭터인 자비코 코리노 황제와 미스터리한 병사 데스몬드 하트를 중심 갈등으로 배치해 '1만 년 전의 권력 암투'를 독립된 스릴러로 각색했습니다."
+      },
+      {
+        id: "canon-ending",
+        titleKo: "6부 《듄의 신전》 이후 — 열린 결말 vs 기계 제국 귀환",
+        titleEn: "The Unfinished Dune 7 Debate",
+        tag: "세계관 해석",
+        original: "프랭크 허버트는 1986년 타계 전 6부 《듄의 신전》에서 던컨과 시아나가 노-십으로 탈출하고, 정체불명의 노부부 '다니엘과 마티'(진화한 페이스 댄서로 암시됨)를 마주하는 열린 결말을 남겼습니다.",
+        otherLabel: "확장 완결편 (《Hunters》 / 《Sandworms of Dune》)",
+        other: "아들 브라이언 허버트와 케빈 J. 앤더슨은 유고 메모를 토대로 다니엘과 마티의 정체를 버틀러 지하드에서 살아남은 기계 지성 '옴니우스와 에라스무스'로 연결해 전체 1만 5천 년 연대기를 수미상관으로 완결지었습니다."
+      }
+    ];
+
+    // =========================================================================
+    // 4. APPLICATION STATE & RENDERING
+    // =========================================================================
+    const state = {
+      activeTab: "timeline",
+      showExpanded: false,
+      showAdaptation: false,
+      selectedEra: null, // null = all eras
+      viewDensity: "editorial", // "editorial" | "ledger"
+      searchQuery: "",
+      selectedCharacter: "paul",
+      selectedGlossaryCat: "전체",
+      selectedFactionCell: { factionId: "atreides", eraId: "era-5" },
+      currentDialogEventId: null
+    };
+
+    const STATUS_STYLES = {
+      apex: { bg: "bg-[#E7D3B0]", text: "text-[#5C3A0D]", badge: "▲ 절정" },
+      rising: { bg: "bg-[#DCEAF1]", text: "text-[#1B5572]", badge: "↗ 부상" },
+      shift: { bg: "bg-[#EDE2EE]", text: "text-[#5D3A5E]", badge: "◈ 변모" },
+      decline: { bg: "bg-[#F4DFDC]", text: "text-[#8B3226]", badge: "↘ 위기" },
+      origin: { bg: "bg-[#E3EBDD]", text: "text-[#3F5434]", badge: "○ 태동" },
+      dormant: { bg: "bg-[#F3ECE0]", text: "text-[#8A7B69]", badge: "· 미등장/은둔" }
+    };
+
+    const LAYER_BADGE = {
+      core: { label: "원작 정사", cls: "bg-[#F3E5CA] text-[#7D4B0C] border-[#D8BA85]" },
+      expanded: { label: "확장 세계관", cls: "bg-[#E3EBDD] text-[#3B502F] border-[#B8C6AE]" },
+      adaptation: { label: "영상화", cls: "bg-[#E0E7F1] text-[#2B405E] border-[#B4C2D6]" }
+    };
+
+    function getFilteredEvents() {
+      const q = state.searchQuery.trim().toLowerCase();
+      return EVENTS.filter(ev => {
+        if (ev.layer === "expanded" && !state.showExpanded) return false;
+        if (ev.layer === "adaptation" && !state.showAdaptation) return false;
+        if (state.selectedEra && ev.era !== state.selectedEra) return false;
+        if (!q) return true;
+        const hay = [
+          ev.year, ev.titleKo, ev.titleEn, ev.source, ev.summary, ev.detail,
+          ...ev.characters.map(id => (CHARACTERS[id]?.nameKo || "") + " " + (CHARACTERS[id]?.nameEn || "")),
+          ...ev.planets.map(id => {
+            const p = PLANETS.find(x => x.id === id);
+            return p ? p.nameKo + " " + p.nameEn : "";
+          })
+        ].join(" ").toLowerCase();
+        return hay.includes(q);
+      });
+    }
+
+    function updateLayerCounts() {
+      document.getElementById("count-core").textContent = `(${EVENTS.filter(e => e.layer === "core").length})`;
+      document.getElementById("count-expanded").textContent = `(${EVENTS.filter(e => e.layer === "expanded").length})`;
+      document.getElementById("count-adaptation").textContent = `(${EVENTS.filter(e => e.layer === "adaptation").length})`;
+    }
+
+    // ---- RENDER: ERA MINIMAP ----
+    function renderEraMinimap() {
+      const container = document.getElementById("era-minimap");
+      const resetBtn = document.getElementById("reset-era-filter");
+      resetBtn.classList.toggle("hidden", !state.selectedEra);
+
+      const q = state.searchQuery.trim().toLowerCase();
+      container.innerHTML = ERAS.map(era => {
+        const count = EVENTS.filter(ev => {
+          if (ev.era !== era.id) return false;
+          if (ev.layer === "expanded" && !state.showExpanded) return false;
+          if (ev.layer === "adaptation" && !state.showAdaptation) return false;
+          if (!q) return true;
+          return (ev.titleKo + ev.titleEn + ev.summary + ev.year).toLowerCase().includes(q);
+        }).length;
+        const active = state.selectedEra === era.id;
+        return `
+          <button type="button" data-era="${era.id}"
+            class="text-left p-2 rounded border transition-all cursor-pointer flex flex-col justify-between min-h-[74px] ${
+              active
+                ? "bg-[#241D16] text-[#FCF9F2] border-[#241D16] shadow-sm"
+                : "bg-[#F5EFE1] text-[#241D16] border-[#D5C6AA] hover:border-[#A86B1C] hover:bg-[#EFE6D2]"
+            }">
+            <div class="flex items-center justify-between gap-1">
+              <span class="font-serif-editorial text-xs font-bold ${active ? "text-[#E7C282]" : "text-[#A86B1C]"}">${era.roman}.</span>
+              <span class="font-mono-year text-[11px] px-1.5 py-0.2 rounded ${active ? "bg-white/15 text-[#FCF9F2]" : "bg-[#FCF9F2] text-[#625444]"}">${count}건</span>
+            </div>
+            <div class="mt-1">
+              <div class="text-xs font-semibold leading-tight truncate">${era.nameKo}</div>
+              <div class="font-mono-year text-[10px] mt-0.5 ${active ? "text-[#D5C6AA]" : "text-[#766756]"} truncate">${era.span}</div>
+            </div>
+          </button>
+        `;
+      }).join("");
+
+      container.querySelectorAll("button[data-era]").forEach(btn => {
+        btn.addEventListener("click", () => {
+          const id = btn.dataset.era;
+          state.selectedEra = state.selectedEra === id ? null : id;
+          renderTimelineView();
+        });
+      });
+    }
+
+    // ---- RENDER: TIMELINE ----
+    function renderTimelineView() {
+      renderEraMinimap();
+      const events = getFilteredEvents();
+      const statusEl = document.getElementById("timeline-status");
+      const container = document.getElementById("timeline-container");
+
+      const activeEraObj = ERAS.find(e => e.id === state.selectedEra);
+      statusEl.innerHTML = `
+        총 <strong class="font-mono-year text-[#241D16]">${events.length}</strong>건의 기록 표시 중
+        ${activeEraObj ? ` · 선택 시대: <strong class="text-[#241D16]">${activeEraObj.roman}. ${activeEraObj.nameKo}</strong>` : " · 전체 8대 시대"}
+        ${state.searchQuery ? ` · 검색어: “<strong class="text-[#1B5572]">${escapeHtml(state.searchQuery)}</strong>”` : ""}
+      `;
+
+      if (events.length === 0) {
+        container.innerHTML = `
+          <div class="bg-[#FCF9F2] border border-[#D5C6AA] rounded-lg p-8 text-center space-y-2">
+            <p class="font-serif-editorial text-base font-bold text-[#241D16]">일치하는 연대기 기록이 없습니다.</p>
+            <p class="text-xs text-[#625444]">검색어를 지우거나 상단의 ‘확장 세계관’ · ‘영화·드라마’ 레이어를 켜 보세요.</p>
+          </div>
+        `;
+        return;
+      }
+
+      const erasToShow = state.selectedEra ? ERAS.filter(e => e.id === state.selectedEra) : ERAS;
+      let html = "";
+
+      for (const era of erasToShow) {
+        const eraEvents = events.filter(e => e.era === era.id);
+        if (eraEvents.length === 0) continue;
+
+        if (era.gapBefore && !state.selectedEra) {
+          html += `
+            <div class="time-gap-band border-y border-dashed border-[#B9A37E] py-2 px-4 rounded flex items-center justify-center gap-2 text-xs font-serif-editorial text-[#625444]">
+              <span>⏳</span>
+              <span>${era.gapBefore}</span>
+            </div>
+          `;
+        }
+
+        html += `
+          <div class="space-y-3" id="section-${era.id}">
+            <div class="double-rule-b pb-2 flex flex-col sm:flex-row sm:items-baseline justify-between gap-1">
+              <div class="flex items-baseline gap-2 flex-wrap">
+                <span class="font-serif-editorial text-lg font-bold text-[#A86B1C]">제${era.roman}시대</span>
+                <h3 class="font-serif-editorial text-lg sm:text-xl font-bold text-[#241D16]">${era.nameKo}</h3>
+                <span class="text-xs font-serif-editorial italic text-[#766756]">${era.nameEn}</span>
+              </div>
+              <div class="flex items-center gap-2 text-xs">
+                <span class="font-mono-year font-semibold text-[#241D16] bg-[#EBE1CC] px-2 py-0.5 rounded">${era.span}</span>
+                <span class="text-[#766756]">(${era.durationLabel})</span>
+              </div>
+            </div>
+            <p class="text-xs text-[#625444] leading-relaxed">${era.summary}</p>
+        `;
+
+        if (state.viewDensity === "editorial") {
+          html += `<div class="relative pl-4 sm:pl-6 border-l-2 border-[#C9B99B] space-y-3">`;
+          for (const ev of eraEvents) {
+            const badge = LAYER_BADGE[ev.layer];
+            const dotColor = ev.layer === "core" ? "#A86B1C" : ev.layer === "expanded" ? "#4F6442" : "#384F70";
+            html += `
+              <article class="relative bg-[#FCF9F2] border border-[#D5C6AA] hover:border-[#A86B1C] rounded-lg p-3.5 sm:p-4 transition-colors shadow-[0_1px_2px_rgba(36,29,22,0.04)]">
+                <span class="absolute -left-[23px] sm:-left-[31px] top-4 w-3 h-3 rounded-full border-2 border-[#F5EFE1]" style="background-color:${dotColor}" aria-hidden="true"></span>
+                <div class="flex flex-col sm:flex-row sm:items-start justify-between gap-2">
+                  <div class="space-y-1 min-w-0">
+                    <div class="flex flex-wrap items-center gap-1.5 text-xs">
+                      <span class="font-mono-year font-bold text-[#241D16] bg-[#EBE1CC] px-2 py-0.5 rounded">${ev.year}</span>
+                      <span class="px-1.5 py-0.5 rounded border text-[11px] font-medium ${badge.cls}">${badge.label}</span>
+                      <span class="text-[#766756] text-[11px]">${ev.source}</span>
+                      ${ev.canonRef ? `<span class="px-1.5 py-0.5 rounded bg-[#F4DFDC] text-[#8B3226] text-[11px] font-medium">⚖ 정사 비교</span>` : ""}
+                    </div>
+                    <h4 class="font-serif-editorial text-base font-bold text-[#241D16]">
+                      <button type="button" data-open-event="${ev.id}" class="text-left hover:text-[#1B5572] hover:underline cursor-pointer">
+                        ${ev.titleKo}
+                      </button>
+                      <span class="block sm:inline sm:ml-1.5 text-xs font-normal italic text-[#766756]">${ev.titleEn}</span>
+                    </h4>
+                    <p class="text-xs sm:text-sm text-[#4F4336] leading-relaxed">${ev.summary}</p>
+                  </div>
+                  <button type="button" data-open-event="${ev.id}"
+                    class="shrink-0 self-start text-xs px-2.5 py-1 rounded border border-[#C9B99B] bg-[#F5EFE1] text-[#241D16] hover:bg-[#241D16] hover:text-[#FCF9F2] transition-colors cursor-pointer">
+                    기록 열람 →
+                  </button>
+                </div>
+              </article>
+            `;
+          }
+          html += `</div>`;
+        } else {
+          // Compact Ledger Table
+          html += `
+            <div class="overflow-x-auto bg-[#FCF9F2] border border-[#D5C6AA] rounded-lg">
+              <table class="w-full text-left text-xs border-collapse min-w-[600px]">
+                <tbody class="divide-y divide-[#E6DAC4]">
+                  ${eraEvents.map(ev => {
+                    const badge = LAYER_BADGE[ev.layer];
+                    return `
+                      <tr class="hover:bg-[#F5EFE1] transition-colors">
+                        <td class="px-3 py-2 font-mono-year font-semibold text-[#241D16] whitespace-nowrap w-36">${ev.year}</td>
+                        <td class="px-2 py-2 whitespace-nowrap w-24">
+                          <span class="px-1.5 py-0.5 rounded border text-[11px] font-medium ${badge.cls}">${badge.label}</span>
+                        </td>
+                        <td class="px-3 py-2">
+                          <button type="button" data-open-event="${ev.id}" class="font-semibold text-[#241D16] hover:text-[#1B5572] hover:underline text-left cursor-pointer">
+                            ${ev.titleKo}
+                          </button>
+                          <span class="text-[#766756] ml-1.5 hidden md:inline">${ev.source}</span>
+                        </td>
+                        <td class="px-3 py-2 text-right whitespace-nowrap w-20">
+                          <button type="button" data-open-event="${ev.id}" class="text-[#1B5572] hover:underline cursor-pointer">상세 →</button>
+                        </td>
+                      </tr>
+                    `;
+                  }).join("")}
+                </tbody>
+              </table>
+            </div>
+          `;
+        }
+        html += `</div>`;
+      }
+
+      container.innerHTML = html;
+      container.querySelectorAll("[data-open-event]").forEach(btn => {
+        btn.addEventListener("click", () => openEventDialog(btn.dataset.openEvent));
+      });
+    }
+
+    // ---- RENDER: DETAIL DIALOG ----
+    function openEventDialog(eventId) {
+      const ev = EVENTS.find(e => e.id === eventId);
+      if (!ev) return;
+      state.currentDialogEventId = eventId;
+
+      const filtered = getFilteredEvents();
+      const idx = filtered.findIndex(e => e.id === eventId);
+      const badge = LAYER_BADGE[ev.layer];
+      const era = ERAS.find(e => e.id === ev.era);
+
+      document.getElementById("detail-meta").innerHTML = `
+        <span class="font-mono-year font-bold bg-[#241D16] text-[#FCF9F2] px-2 py-0.5 rounded">${ev.year}</span>
+        <span class="px-1.5 py-0.5 rounded border text-[11px] font-medium ${badge.cls}">${badge.label}</span>
+        <span class="text-[#625444]">제${era.roman}시대 · ${era.nameKo}</span>
+      `;
+      document.getElementById("detail-title").textContent = ev.titleKo;
+      document.getElementById("detail-en-title").textContent = `${ev.titleEn} — 출처: ${ev.source}`;
+
+      const charsHtml = ev.characters.length
+        ? `<div class="space-y-1.5">
+            <h2 class="text-xs font-bold uppercase tracking-wider text-[#766756]">관련 핵심 인물 (클릭 시 가계도 이동)</h2>
+            <div class="flex flex-wrap gap-1.5">
+              ${ev.characters.map(cid => {
+                const c = CHARACTERS[cid];
+                return c ? `<button type="button" data-jump-char="${cid}" class="px-2.5 py-1 rounded text-xs font-medium bg-[#EBE1CC] text-[#241D16] hover:bg-[#1B5572] hover:text-[#FCF9F2] transition-colors cursor-pointer">${c.nameKo}</button>` : "";
+              }).join("")}
+            </div>
+          </div>`
+        : "";
+
+      const planetsHtml = ev.planets.length
+        ? `<div class="space-y-1.5">
+            <h2 class="text-xs font-bold uppercase tracking-wider text-[#766756]">관련 행성</h2>
+            <div class="flex flex-wrap gap-1.5">
+              ${ev.planets.map(pid => {
+                const p = PLANETS.find(x => x.id === pid);
+                return p ? `<button type="button" data-jump-planet="${pid}" class="px-2.5 py-1 rounded text-xs font-medium border border-[#C9B99B] bg-[#FCF9F2] text-[#4F4336] hover:border-[#1B5572] hover:text-[#1B5572] cursor-pointer">🪐 ${p.nameKo}</button>` : "";
+              }).join("")}
+            </div>
+          </div>`
+        : "";
+
+      const canonHtml = ev.canonRef
+        ? (() => {
+            const cn = CANON_NOTES.find(x => x.id === ev.canonRef);
+            return cn ? `
+              <div class="p-3.5 rounded-lg bg-[#F4DFDC]/60 border border-[#DFB6B0] space-y-1.5">
+                <div class="flex items-center justify-between gap-2">
+                  <span class="text-xs font-bold text-[#8B3226]">⚖ 정사·매체별 설정 차이 노트</span>
+                  <button type="button" data-jump-canon="${cn.id}" class="text-xs text-[#8B3226] underline cursor-pointer">비교표에서 보기 →</button>
+                </div>
+                <p class="text-xs font-semibold text-[#241D16]">${cn.titleKo}</p>
+                <p class="text-xs text-[#4F4336]">${cn.original}</p>
+              </div>
+            ` : "";
+          })()
+        : "";
+
+      document.getElementById("detail-body").innerHTML = `
+        <blockquote class="border-l-2 border-[#A86B1C] pl-3.5 py-1 bg-[#F5EFE1]/70 rounded-r font-serif-editorial italic text-xs sm:text-sm text-[#4F4336]">
+          ${ev.epigraph}
+        </blockquote>
+        <div class="space-y-2">
+          <h2 class="text-xs font-bold uppercase tracking-wider text-[#766756]">아카이브 기록</h2>
+          <p class="text-sm text-[#241D16] leading-relaxed">${ev.detail}</p>
+        </div>
+        ${charsHtml}
+        ${planetsHtml}
+        ${canonHtml}
+      `;
+
+      const prevBtn = document.getElementById("detail-prev");
+      const nextBtn = document.getElementById("detail-next");
+      const counter = document.getElementById("detail-counter");
+
+      if (idx >= 0) {
+        counter.textContent = `${idx + 1} / ${filtered.length}`;
+        prevBtn.disabled = idx === 0;
+        nextBtn.disabled = idx === filtered.length - 1;
+        prevBtn.onclick = () => idx > 0 && openEventDialog(filtered[idx - 1].id);
+        nextBtn.onclick = () => idx < filtered.length - 1 && openEventDialog(filtered[idx + 1].id);
+      } else {
+        counter.textContent = "";
+        prevBtn.disabled = true;
+        nextBtn.disabled = true;
+      }
+
+      document.getElementById("detail-body").querySelectorAll("[data-jump-char]").forEach(btn => {
+        btn.addEventListener("click", () => {
+          document.getElementById("detail-dialog").close();
+          state.selectedCharacter = btn.dataset.jumpChar;
+          switchTab("lineage");
+          renderLineageView();
+        });
+      });
+
+      document.getElementById("detail-body").querySelectorAll("[data-jump-planet]").forEach(btn => {
+        btn.addEventListener("click", () => {
+          document.getElementById("detail-dialog").close();
+          switchTab("lineage");
+          const el = document.getElementById("planet-" + btn.dataset.jumpPlanet);
+          if (el) el.scrollIntoView({ behavior: "smooth", block: "center" });
+        });
+      });
+
+      document.getElementById("detail-body").querySelectorAll("[data-jump-canon]").forEach(btn => {
+        btn.addEventListener("click", () => {
+          document.getElementById("detail-dialog").close();
+          switchTab("canon");
+          const el = document.getElementById("card-" + btn.dataset.jumpCanon);
+          if (el) el.scrollIntoView({ behavior: "smooth", block: "center" });
+        });
+      });
+
+      const dialog = document.getElementById("detail-dialog");
+      if (!dialog.open) dialog.showModal();
+    }
+
+    // ---- RENDER: FACTIONS SWIMLANES ----
+    function renderFactionsView() {
+      const theadRow = document.querySelector("#faction-table thead tr");
+      const tbody = document.getElementById("faction-tbody");
+
+      // Populate era headers once
+      if (theadRow.children.length === 1) {
+        for (const era of ERAS) {
+          const th = document.createElement("th");
+          th.scope = "col";
+          th.className = "px-2.5 py-2 text-left border-r border-[#D5C6AA] last:border-r-0";
+          th.innerHTML = `<div class="font-serif-editorial font-bold text-[#241D16]">${era.roman}. ${era.nameKo}</div><div class="font-mono-year text-[10px] font-normal text-[#766756]">${era.span}</div>`;
+          theadRow.appendChild(th);
+        }
+      }
+
+      tbody.innerHTML = FACTIONS.map(f => {
+        const cells = ERAS.map(era => {
+          const cell = f.eras[era.id];
+          const st = STATUS_STYLES[cell.status];
+          const isSelected = state.selectedFactionCell.factionId === f.id && state.selectedFactionCell.eraId === era.id;
+          return `
+            <td class="p-1.5 border-r border-[#E6DAC4] last:border-r-0 align-top">
+              <button type="button" data-faction="${f.id}" data-era="${era.id}"
+                class="w-full text-left p-2 rounded transition-all cursor-pointer ${st.bg} ${st.text} ${
+                  isSelected ? "ring-2 ring-[#241D16] shadow-sm" : "hover:brightness-95"
+                }">
+                <div class="text-[10px] font-bold opacity-85">${st.badge}</div>
+                <div class="text-xs font-semibold leading-snug mt-0.5">${cell.label}</div>
+              </button>
+            </td>
+          `;
+        }).join("");
+
+        return `
+          <tr>
+            <th scope="row" class="swimlane-sticky-col text-left px-3 py-2.5 border-r border-[#C9B99B] align-middle">
+              <div class="flex items-center gap-2">
+                <span class="w-2.5 h-2.5 rounded-full shrink-0" style="background-color:${f.color}"></span>
+                <div>
+                  <div class="font-semibold text-[#241D16]">${f.nameKo}</div>
+                  <div class="text-[10px] text-[#766756] font-normal">${f.nameEn}</div>
+                </div>
+              </div>
+            </th>
+            ${cells}
+          </tr>
+        `;
+      }).join("");
+
+      tbody.querySelectorAll("button[data-faction]").forEach(btn => {
+        btn.addEventListener("click", () => {
+          state.selectedFactionCell = { factionId: btn.dataset.faction, eraId: btn.dataset.era };
+          renderFactionsView();
+        });
+      });
+
+      // Render inspector
+      const f = FACTIONS.find(x => x.id === state.selectedFactionCell.factionId);
+      const era = ERAS.find(x => x.id === state.selectedFactionCell.eraId);
+      const cell = f.eras[era.id];
+      const st = STATUS_STYLES[cell.status];
+      const relatedEvents = EVENTS.filter(ev => ev.era === era.id && ev.factions.includes(f.id));
+
+      document.getElementById("faction-inspector").innerHTML = `
+        <div class="flex flex-col md:flex-row md:items-start justify-between gap-4">
+          <div class="space-y-2 max-w-2xl">
+            <div class="flex flex-wrap items-center gap-2 text-xs">
+              <span class="inline-flex items-center gap-1.5 font-bold text-[#241D16]">
+                <span class="w-2.5 h-2.5 rounded-full" style="background-color:${f.color}"></span>
+                ${f.nameKo} (${f.nameEn})
+              </span>
+              <span class="text-[#766756]">·</span>
+              <span class="font-serif-editorial font-semibold text-[#A86B1C]">제${era.roman}시대: ${era.nameKo}</span>
+              <span class="font-mono-year text-[#766756]">(${era.span})</span>
+              <span class="px-2 py-0.5 rounded font-semibold ${st.bg} ${st.text}">${st.badge} · ${cell.label}</span>
+            </div>
+            <p class="text-sm text-[#241D16] leading-relaxed">${cell.desc}</p>
+          </div>
+          <div class="space-y-1.5 min-w-[220px]">
+            <div class="text-xs font-bold text-[#766756]">이 시대의 관련 연대기 사건</div>
+            ${relatedEvents.length
+              ? `<div class="flex flex-col gap-1">
+                  ${relatedEvents.map(ev => `
+                    <button type="button" data-open-from-faction="${ev.id}"
+                      class="text-left text-xs px-2.5 py-1.5 rounded bg-[#F5EFE1] hover:bg-[#EBE1CC] border border-[#D5C6AA] text-[#241D16] cursor-pointer">
+                      <span class="font-mono-year font-semibold text-[#A86B1C]">${ev.year}</span> · ${ev.titleKo}
+                    </button>
+                  `).join("")}
+                </div>`
+              : `<div class="text-xs text-[#766756] italic">직접 연결된 개별 사건 기록 없음</div>`}
+          </div>
+        </div>
+      `;
+
+      document.getElementById("faction-inspector").querySelectorAll("[data-open-from-faction]").forEach(btn => {
+        btn.addEventListener("click", () => openEventDialog(btn.dataset.openFromFaction));
+      });
+    }
+
+    // ---- RENDER: LINEAGE SVG & COMPENDIUM ----
+    function renderLineageView() {
+      const svg = document.getElementById("lineage-svg");
+      const nodeW = 154;
+      const nodeH = 54;
+
+      let edgesMarkup = "";
+      for (const edge of LINEAGE_EDGES) {
+        const a = CHARACTERS[edge.from];
+        const b = CHARACTERS[edge.to];
+        const dash = edge.style === "dashed" ? 'stroke-dasharray="5 4"' : edge.style === "dotted" ? 'stroke-dasharray="2 3"' : "";
+        let lx, ly;
+        if (a.y === b.y) {
+          const leftNode = a.x < b.x ? a : b;
+          const rightNode = a.x < b.x ? b : a;
+          const x1 = leftNode.x + nodeW;
+          const x2 = rightNode.x;
+          const y = a.y + nodeH / 2;
+          edgesMarkup += `
+            <line x1="${x1}" y1="${y}" x2="${x2}" y2="${y}" stroke="#9D8B70" stroke-width="1.5" ${dash} />
+          `;
+          lx = (x1 + x2) / 2;
+          ly = y - 6;
+        } else {
+          const x1 = a.x + nodeW / 2;
+          const y1 = a.y + nodeH;
+          const x2 = b.x + nodeW / 2;
+          const y2 = b.y;
+          const midY = (y1 + y2) / 2;
+          edgesMarkup += `
+            <path d="M ${x1} ${y1} C ${x1} ${midY}, ${x2} ${midY}, ${x2} ${y2}"
+              fill="none" stroke="#9D8B70" stroke-width="1.5" ${dash} />
+          `;
+          lx = (x1 + x2) / 2;
+          ly = midY - 4;
+        }
+        if (edge.label) {
+          edgesMarkup += `
+            <text x="${lx}" y="${ly}" text-anchor="middle" font-size="11" fill="#625444" font-weight="600">${edge.label}</text>
+          `;
+        }
+      }
+
+      let nodesMarkup = "";
+      for (const c of Object.values(CHARACTERS)) {
+        const isSel = state.selectedCharacter === c.id;
+        nodesMarkup += `
+          <g class="lineage-node" data-char="${c.id}" tabindex="0" role="button" aria-label="${c.nameKo} (${c.lifespan})">
+            <rect x="${c.x}" y="${c.y}" width="${nodeW}" height="${nodeH}" rx="6"
+              fill="${isSel ? "#241D16" : "#FCF9F2"}"
+              stroke="${isSel ? "#A86B1C" : c.color}"
+              stroke-width="${isSel ? "2.5" : "1.5"}" />
+            <rect x="${c.x}" y="${c.y}" width="5" height="${nodeH}" rx="2" fill="${c.color}" />
+            <text x="${c.x + 13}" y="${c.y + 22}" font-size="12" font-weight="700" fill="${isSel ? "#FCF9F2" : "#241D16"}">${c.nameKo.split(" (")[0]}</text>
+            <text x="${c.x + 13}" y="${c.y + 39}" font-size="11" fill="${isSel ? "#D5C6AA" : "#625444"}" font-family="ui-monospace, monospace">${c.lifespan}</text>
+          </g>
+        `;
+      }
+
+      svg.innerHTML = edgesMarkup + nodesMarkup;
+      svg.querySelectorAll(".lineage-node").forEach(node => {
+        const select = () => {
+          state.selectedCharacter = node.dataset.char;
+          renderLineageView();
+        };
+        node.addEventListener("click", select);
+        node.addEventListener("keydown", e => {
+          if (e.key === "Enter" || e.key === " ") {
+            e.preventDefault();
+            select();
+          }
+        });
+      });
+
+      // Render Character Dossier
+      const c = CHARACTERS[state.selectedCharacter];
+      const relEvents = c.events.map(id => EVENTS.find(e => e.id === id)).filter(Boolean);
+      document.getElementById("character-dossier").innerHTML = `
+        <div class="space-y-1 border-b border-[#D5C6AA] pb-3">
+          <div class="flex items-center gap-2 text-xs">
+            <span class="w-2.5 h-2.5 rounded-full" style="background-color:${c.color}"></span>
+            <span class="font-semibold text-[#625444]">${c.house}</span>
+          </div>
+          <h3 class="font-serif-editorial text-lg font-bold text-[#241D16]">${c.nameKo}</h3>
+          <div class="text-xs italic font-serif-editorial text-[#766756]">${c.nameEn}</div>
+          <div class="font-mono-year text-xs font-semibold text-[#A86B1C] pt-1">활동·생몰: ${c.lifespan}</div>
+        </div>
+        <p class="text-xs sm:text-sm text-[#241D16] leading-relaxed">${c.summary}</p>
+        <div class="space-y-1.5 pt-1">
+          <div class="text-xs font-bold text-[#766756]">주요 참여 사건 (클릭해 상세 열람)</div>
+          <div class="flex flex-col gap-1.5">
+            ${relEvents.map(ev => `
+              <button type="button" data-open-from-char="${ev.id}"
+                class="text-left text-xs px-2.5 py-1.5 rounded bg-[#FCF9F2] hover:bg-[#EBE1CC] border border-[#D5C6AA] text-[#241D16] cursor-pointer">
+                <span class="font-mono-year font-semibold text-[#A86B1C]">${ev.year}</span> · ${ev.titleKo}
+              </button>
+            `).join("")}
+          </div>
+        </div>
+      `;
+
+      document.getElementById("character-dossier").querySelectorAll("[data-open-from-char]").forEach(btn => {
+        btn.addEventListener("click", () => openEventDialog(btn.dataset.openFromChar));
+      });
+
+      // Render Planets
+      const q = state.searchQuery.trim().toLowerCase();
+      const planetsEl = document.getElementById("planets-list");
+      const filteredPlanets = PLANETS.filter(p => !q || (p.nameKo + p.nameEn + p.desc + p.rulers).toLowerCase().includes(q));
+      planetsEl.innerHTML = filteredPlanets.map(p => `
+        <div id="planet-${p.id}" class="p-3 rounded-lg bg-[#F5EFE1] border border-[#D5C6AA] space-y-1.5">
+          <div>
+            <h3 class="font-serif-editorial text-sm font-bold text-[#241D16]">${p.nameKo}</h3>
+            <div class="text-[11px] italic text-[#766756]">${p.nameEn}</div>
+          </div>
+          <div class="text-[11px] text-[#1B5572] font-medium">기후: ${p.biome}</div>
+          <div class="text-[11px] text-[#8B3226]">지배: ${p.rulers}</div>
+          <p class="text-xs text-[#4F4336] leading-relaxed">${p.desc}</p>
+        </div>
+      `).join("") || `<p class="text-xs text-[#766756] col-span-2">검색 조건에 맞는 행성이 없습니다.</p>`;
+
+      // Render Glossary Filters & List
+      const cats = ["전체", ...new Set(GLOSSARY.map(g => g.cat))];
+      const gfEl = document.getElementById("glossary-filters");
+      gfEl.innerHTML = cats.map(cat => `
+        <button type="button" data-gcat="${cat}"
+          class="px-2 py-0.5 rounded border text-[11px] cursor-pointer ${
+            state.selectedGlossaryCat === cat
+              ? "bg-[#241D16] text-[#FCF9F2] border-[#241D16]"
+              : "bg-[#F5EFE1] text-[#4F4336] border-[#D5C6AA] hover:bg-[#EBE1CC]"
+          }">${cat}</button>
+      `).join("");
+      gfEl.querySelectorAll("[data-gcat]").forEach(btn => {
+        btn.addEventListener("click", () => {
+          state.selectedGlossaryCat = btn.dataset.gcat;
+          renderLineageView();
+        });
+      });
+
+      const gList = GLOSSARY.filter(g => {
+        if (state.selectedGlossaryCat !== "전체" && g.cat !== state.selectedGlossaryCat) return false;
+        if (!q) return true;
+        return (g.termKo + g.termEn + g.desc).toLowerCase().includes(q);
+      });
+      document.getElementById("glossary-list").innerHTML = gList.map(g => `
+        <div class="p-3 rounded bg-[#F5EFE1] border border-[#E2D6BE] space-y-1">
+          <div class="flex items-baseline justify-between gap-2">
+            <h3 class="font-serif-editorial text-sm font-bold text-[#241D16]">${g.termKo} <span class="text-xs font-normal italic text-[#766756]">${g.termEn}</span></h3>
+            <span class="text-[10px] px-1.5 py-0.5 rounded bg-[#EBE1CC] text-[#625444] shrink-0">${g.cat}</span>
+          </div>
+          <p class="text-xs text-[#4F4336] leading-relaxed">${g.desc}</p>
+        </div>
+      `).join("") || `<p class="text-xs text-[#766756]">검색 조건에 맞는 용어가 없습니다.</p>`;
+    }
+
+    // ---- RENDER: CANON DIVERGENCE LEDGER ----
+    function renderCanonView() {
+      const q = state.searchQuery.trim().toLowerCase();
+      const notes = CANON_NOTES.filter(n => !q || (n.titleKo + n.titleEn + n.original + n.other).toLowerCase().includes(q));
+      document.getElementById("canon-notes-grid").innerHTML = notes.map(n => `
+        <article id="card-${n.id}" class="bg-[#FCF9F2] border border-[#D5C6AA] rounded-lg p-4 sm:p-5 space-y-3 flex flex-col justify-between">
+          <div class="space-y-3">
+            <div class="flex items-start justify-between gap-2 border-b border-[#E2D6BE] pb-2.5">
+              <div>
+                <h3 class="font-serif-editorial text-base font-bold text-[#241D16]">${n.titleKo}</h3>
+                <div class="text-xs italic font-serif-editorial text-[#766756]">${n.titleEn}</div>
+              </div>
+              <span class="shrink-0 text-[11px] font-semibold px-2 py-0.5 rounded bg-[#F4DFDC] text-[#8B3226]">${n.tag}</span>
+            </div>
+            <div class="space-y-2.5 text-xs leading-relaxed">
+              <div class="p-3 rounded bg-[#F3E5CA]/55 border-l-2 border-[#A86B1C]">
+                <div class="font-bold text-[#7D4B0C] mb-1">프랭크 허버트 원작 정사</div>
+                <p class="text-[#241D16]">${n.original}</p>
+              </div>
+              <div class="p-3 rounded bg-[#E0E7F1]/55 border-l-2 border-[#384F70]">
+                <div class="font-bold text-[#2B405E] mb-1">${n.otherLabel}</div>
+                <p class="text-[#241D16]">${n.other}</p>
+              </div>
+            </div>
+          </div>
+        </article>
+      `).join("") || `<p class="text-xs text-[#766756]">검색 조건에 맞는 비교 노트가 없습니다.</p>`;
+    }
+
+    // =========================================================================
+    // 5. TABS, CONTROLS & DIALOG FALLBACKS
+    // =========================================================================
+    const tabs = Array.from(document.querySelectorAll('[role="tab"]'));
+    const panels = Array.from(document.querySelectorAll('[role="tabpanel"]'));
+
+    function switchTab(viewName, focusTab = false) {
+      state.activeTab = viewName;
+      tabs.forEach(tab => {
+        const active = tab.dataset.view === viewName;
+        tab.setAttribute("aria-selected", active ? "true" : "false");
+        tab.tabIndex = active ? 0 : -1;
+        if (active) {
+          tab.scrollIntoView({ block: "nearest", inline: "nearest" });
+          if (focusTab) tab.focus();
+        }
+      });
+      panels.forEach(panel => {
+        const active = panel.id === `panel-${viewName}`;
+        if (active) {
+          panel.removeAttribute("hidden");
+        } else {
+          panel.setAttribute("hidden", "until-found");
+        }
+      });
+      renderCurrentView();
+    }
+
+    tabs.forEach((tab, idx) => {
+      tab.addEventListener("click", () => switchTab(tab.dataset.view));
+      tab.addEventListener("keydown", e => {
+        let next = null;
+        if (e.key === "ArrowRight") next = (idx + 1) % tabs.length;
+        else if (e.key === "ArrowLeft") next = (idx - 1 + tabs.length) % tabs.length;
+        else if (e.key === "Home") next = 0;
+        else if (e.key === "End") next = tabs.length - 1;
+        if (next !== null) {
+          e.preventDefault();
+          switchTab(tabs[next].dataset.view, true);
+        }
+      });
+    });
+
+    // Support browser Find-in-Page revealing hidden="until-found" panels
+    panels.forEach(panel => {
+      panel.addEventListener("beforematch", () => {
+        const view = panel.id.replace("panel-", "");
+        switchTab(view);
+      });
+    });
+
+    function renderCurrentView() {
+      if (state.activeTab === "timeline") renderTimelineView();
+      else if (state.activeTab === "factions") renderFactionsView();
+      else if (state.activeTab === "lineage") renderLineageView();
+      else if (state.activeTab === "canon") renderCanonView();
+    }
+
+    // Layer Toggle Buttons
+    const btnExpanded = document.getElementById("toggle-expanded");
+    const btnAdaptation = document.getElementById("toggle-adaptation");
+
+    function syncToggleStyles() {
+      btnExpanded.setAttribute("aria-pressed", String(state.showExpanded));
+      btnExpanded.className = state.showExpanded
+        ? "inline-flex items-center gap-1.5 px-2.5 py-1 rounded text-xs font-medium border transition-colors cursor-pointer bg-[#4F6442] text-[#FCF9F2] border-[#3F5234]"
+        : "inline-flex items-center gap-1.5 px-2.5 py-1 rounded text-xs font-medium border transition-colors cursor-pointer bg-[#FCF9F2] text-[#4F6442] border-[#B8C6AE] hover:bg-[#E3EBDD]";
+
+      btnAdaptation.setAttribute("aria-pressed", String(state.showAdaptation));
+      btnAdaptation.className = state.showAdaptation
+        ? "inline-flex items-center gap-1.5 px-2.5 py-1 rounded text-xs font-medium border transition-colors cursor-pointer bg-[#384F70] text-[#FCF9F2] border-[#2B3E58]"
+        : "inline-flex items-center gap-1.5 px-2.5 py-1 rounded text-xs font-medium border transition-colors cursor-pointer bg-[#FCF9F2] text-[#384F70] border-[#B4C2D6] hover:bg-[#E0E7F1]";
+    }
+
+    btnExpanded.addEventListener("click", () => {
+      state.showExpanded = !state.showExpanded;
+      syncToggleStyles();
+      renderTimelineView();
+    });
+
+    btnAdaptation.addEventListener("click", () => {
+      state.showAdaptation = !state.showAdaptation;
+      syncToggleStyles();
+      renderTimelineView();
+    });
+
+    // Density Toggle
+    const modeEditorial = document.getElementById("mode-editorial");
+    const modeLedger = document.getElementById("mode-ledger");
+    function setDensity(mode) {
+      state.viewDensity = mode;
+      modeEditorial.className = mode === "editorial"
+        ? "px-2.5 py-1 font-medium bg-[#241D16] text-[#FCF9F2] cursor-pointer"
+        : "px-2.5 py-1 font-medium bg-[#FCF9F2] text-[#4F4336] hover:bg-[#EBE1CC] cursor-pointer";
+      modeLedger.className = mode === "ledger"
+        ? "px-2.5 py-1 font-medium bg-[#241D16] text-[#FCF9F2] cursor-pointer"
+        : "px-2.5 py-1 font-medium bg-[#FCF9F2] text-[#4F4336] hover:bg-[#EBE1CC] cursor-pointer";
+      renderTimelineView();
+    }
+    modeEditorial.addEventListener("click", () => setDensity("editorial"));
+    modeLedger.addEventListener("click", () => setDensity("ledger"));
+
+    document.getElementById("reset-era-filter").addEventListener("click", () => {
+      state.selectedEra = null;
+      renderTimelineView();
+    });
+
+    // Search
+    document.getElementById("global-search").addEventListener("input", e => {
+      state.searchQuery = e.target.value;
+      renderCurrentView();
+    });
+
+    // Dialog light-dismiss fallback when closedby="any" is unsupported (Safari)
+    if (!("closedBy" in HTMLDialogElement.prototype)) {
+      const outside = (e, dialog) => {
+        const r = dialog.getBoundingClientRect();
+        return e.clientX < r.left || e.clientX > r.right || e.clientY < r.top || e.clientY > r.bottom;
+      };
+      for (const dialog of document.querySelectorAll('dialog[closedby="any"]')) {
+        let pressedOutside = false;
+        dialog.addEventListener("pointerdown", e => { pressedOutside = outside(e, dialog); });
+        dialog.addEventListener("pointerup", e => { if (pressedOutside && outside(e, dialog)) dialog.close(); });
+      }
+    }
+
+    function escapeHtml(str) {
+      return str.replace(/[&<>"']/g, m => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[m]));
+    }
+
+    // Initial render
+    updateLayerCounts();
+    syncToggleStyles();
+    renderTimelineView();
+    renderFactionsView();
+    renderLineageView();
+    renderCanonView();
+  </script>
+</body>
+</html>
