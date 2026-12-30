@@ -427,22 +427,48 @@ aside button:after,
   margin: 25px 0;
   padding-top: 24px;
 }
+.cause-diagram {
+  container-type: inline-size;
+}
 .flow {
   display: flex;
+  flex-direction: column;
   align-items: center;
   justify-content: center;
-  gap: 16px;
-  padding: 64px 0;
+  gap: 12px;
+  padding: 28px 0;
+}
+.flow-stage {
+  display: grid;
+  width: min(100%, 26rem);
+  min-width: 0;
+  gap: 12px;
 }
 .flow .card {
-  max-width: 34%;
+  min-width: 0;
+  overflow-wrap: anywhere;
 }
 .flow em {
   color: var(--g);
   font-style: normal;
+  white-space: nowrap;
 }
 .flow em:after {
-  content: " →";
+  content: " ↓";
+}
+@container (min-width: 36rem) {
+  .flow {
+    flex-direction: row;
+    gap: 16px;
+    padding: 64px 0;
+  }
+  .flow-stage {
+    flex: 1 1 0;
+    max-width: 26rem;
+  }
+  .flow em:after {
+    content: " →";
+  }
 }
 .branch {
   width: 50%;
@@ -645,17 +671,6 @@ a {
   .mini i {
     font-size: 12px;
   }
-  .flow {
-    flex-direction: column;
-    padding: 25px 0;
-  }
-  .flow em:after {
-    content: " ↓";
-  }
-  .flow .card {
-    max-width: none;
-    width: 85%;
-  }
   .row {
     flex-wrap: wrap;
   }
@@ -752,9 +767,6 @@ a {
   }
   .track button {
     width: 100%;
-  }
-  .flow .card {
-    max-width: 98%;
   }
 }
 

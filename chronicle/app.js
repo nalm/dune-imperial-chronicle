@@ -241,19 +241,22 @@ function shelf() {
   );
 }
 function causes() {
-  let next = links();
+  const cause = prev();
+  const effects = links();
   return [
     heading("사건의 원인과 결과") +
-      '<div class="flow dots">' +
-      (prev() ? node(e.from, null, "card") + "<em>계기</em>" : "") +
-      node(id, null, "card") +
-      (next.length
-        ? "<em>영향</em><div>" +
-          next.map((a) => node(a.i, null, "card")).join("") +
+      '<div class="cause-diagram"><div class="flow dots">' +
+      (cause
+        ? '<div class="flow-stage">' + node(cause.i, null, "card") + "</div><em>계기</em>"
+        : "") +
+      '<div class="flow-stage">' + node(id, null, "card") + "</div>" +
+      (effects.length
+        ? '<em>영향</em><div class="flow-stage flow-effects">' +
+          effects.map((effect) => node(effect.i, null, "card")).join("") +
           "</div>"
         : "") +
-      "</div><h3>연결의 근거</h3><p>" +
-      (prev() ? prev().body + " " : "") +
+      "</div></div><h3>연결의 근거</h3><p>" +
+      (cause ? cause.body + " " : "") +
       e.body +
       '</p><small>화살표는 작품을 바탕으로 정리한 인과 해석입니다. 직접적인 연결을 확인하기 어려운 사건은 순서만 표시합니다.</small><div class="grid">' +
       list
