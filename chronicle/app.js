@@ -16,7 +16,10 @@ const btn = (label, action, cls = "") =>
   `<button class="${cls}" onclick="${action}">${label}</button>`;
 const ref = (url, name) =>
   `<a href="${url}" target="_blank" rel="noopener">${name} ↗</a>`;
-let cap = Number(localStorage.progress) || 7,
+const savedProgress = Number(localStorage.getItem("dune-progress") ?? localStorage.progress);
+let cap = Number.isInteger(savedProgress) && savedProgress >= 0 && savedProgress <= 7
+  ? savedProgress
+  : 7,
   id,
   mode,
   zoom,
@@ -295,118 +298,59 @@ function factions() {
   ];
 }
 
+const relationshipScenes = [
+  { start: 0, parent: "아가멤논", child: "보리안 아트레이데스", relation: "아버지 → 아들", events: [5, 7, 13] },
+  { start: 14, related: ["아트레이데스 가문", "하코넨 가문"], relation: "코린 전투 이후의 반목", events: [14, 15, 21] },
+  { start: 26, parent: "파울루스 공작", child: "레토 공작", relation: "아버지 → 아들", events: [26, 29, 30] },
+  { start: 40, parent: "레토 공작", otherParent: "제시카", child: "폴 아트레이데스", relation: "부모 → 아들", events: [46, 48, 55, 74] },
+  { start: 81, parent: "폴 아트레이데스", otherParent: "챠니", child: "레토 2세 · 가니마", relation: "부모 → 쌍둥이", events: [81, 84, 90] },
+  { start: 92, parent: "모네오", child: "시오나", relation: "아버지 → 딸", events: [92, 99, 106] },
+  { start: 108, parent: "마일스 테그", child: "다르위 오드레이드", relation: "아버지 → 딸", events: [116, 125, 134] },
+  { start: 136, related: ["시이나", "던컨 아이다호"], relation: "이타카에서 공동 항해", events: [136, 140, 147] },
+];
+const arrakisRule = [
+  { start: 46, ruler: "하코넨 가문", phase: "이주 전" },
+  { start: 48, ruler: "아트레이데스 가문", phase: "이주 직후" },
+  { start: 55, ruler: "하코넨 가문", phase: "습격으로 통치권 탈환" },
+  { start: 74, ruler: "폴 아트레이데스", phase: "황위 교체" },
+  { start: 84, ruler: "알리아", phase: "섭정 시작" },
+  { start: 90, ruler: "레토 2세", phase: "신황제 즉위" },
+  { start: 106, ruler: null },
+  { start: 114, ruler: "라키스의 사제단", phase: "대이동 이후" },
+  { start: 123, ruler: null, phase: "라키스 파괴" },
+];
+function familyTree(scene) {
+  const card = (s) => '<div class="card kin-name">' + s + '</div>';
+  if (scene.related) {
+    return '<div class="alliance">' + card(scene.related[0]) +
+      '<span>' + scene.relation + '</span>' + card(scene.related[1]) + '</div>';
+  }
+  return '<div class="parents">' + card(scene.parent) +
+    (scene.otherParent ? card(scene.otherParent) : '') +
+    '</div><div class="descends"><span>' + scene.relation + '</span></div>' +
+    '<div class="descendant">' + card(scene.child) + '</div>';
+}
 function family() {
-  const families = [
-    [
-      0,
-      "아가멤논",
-      "보리안",
-      "아버지 → 아들",
-      "기계와 인간의 대립",
-      "아가멤논의 아들 보리안이 인간의 편에 선다.",
-      [5, 7, 13],
-    ],
-    [
-      14,
-      "보리안 아트레이데스",
-      "하코넨 가문",
-      "코린 전투 이후",
-      "가문 간 반목",
-      "전투에서 비롯된 원한이 다음 세대로 이어진다.",
-      [14, 15, 21],
-    ],
-    [
-      26,
-      "파울루스 공작",
-      "헬레나",
-      "부모",
-      "레토 공작",
-      "칼라단의 작위가 아버지에게서 아들에게 이어진다.",
-      [26, 29, 30],
-    ],
-    [
-      40,
-      "레토 공작",
-      "제시카",
-      "부모",
-      "폴 아트레이데스",
-      "폴의 부모와 아라키스의 통치권은 서로 다른 관계다.",
-      [46, 48, 57, 74],
-    ],
-    [
-      81,
-      "폴 아트레이데스",
-      "챠니",
-      "부모",
-      "레토 2세 · 가니마",
-      "쌍둥이의 고모는 알리아다.",
-      [81, 84, 90],
-    ],
-    [
-      92,
-      "모네오",
-      "시오나",
-      "아버지 → 딸",
-      "아트레이데스 혈통",
-      "모네오는 신황제의 시종장이고 딸 시오나는 저항 세력에 선다.",
-      [92, 99, 106],
-    ],
-    [
-      108,
-      "마일스 테그",
-      "다르위 오드레이드",
-      "아버지 → 딸",
-      "베네 게세리트",
-      "테그는 군사 지휘관으로, 오드레이드는 대모로 자매단에 관여한다.",
-      [116, 125, 134],
-    ],
-    [
-      136,
-      "시이나",
-      "던컨 아이다호",
-      "공동 항해",
-      "이타카의 탈출자들",
-      "무르벨라의 새 자매단과 다른 길을 택한 집단이다.",
-      [136, 140, 147],
-    ],
-  ]
-    .reverse()
-    .find((a) => a[0] <= id);
-  const [, a, b, k, c, d, points] = families;
-  let power =
-    id < 46
-      ? ""
-      : id < 48
-        ? "하코넨 가문"
-        : id < 55
-          ? "아트레이데스 가문"
-          : id < 74
-            ? "하코넨 가문"
-            : id < 84
-              ? "폴의 제국"
-              : id < 90
-                ? "알리아의 섭정"
-                : id < 106
-                  ? "레토 2세"
-                  : id < 114
-                    ? "대이동과 사막의 귀환"
-                    : id < 123
-                      ? "라키스의 사제단"
-                      : "라키스 파괴 이후";
+  const scene = relationshipScenes.findLast((item) => item.start <= id);
+  const history = arrakisRule.filter((item) => item.start <= id &&
+    (item.start === 84 ? cap === 7 || cap >= 3 : allowed(records[item.start].b)));
+  const current = history.at(-1);
+  const previous = history.at(-2);
+  const recordLink = current ? node(current.start, current.phase || "통치 기록 보기", "result", 0) : "";
+  const ruleText = current?.ruler ? current.ruler : current?.phase || "확인된 통치 기록 없음";
   return [
     heading("가계와 세력의 변화") +
-      `<div class="dots divider"><div class="grid"><div class="card">${a}</div><div class="card">${b}</div></div><div class="branch"></div><div class="card on" style="margin:20px auto;width:60%"><small>${k}</small>${c}</div><p style="text-align:center">${d}</p></div><div class="divider">시점 이동<div class="grid">${points.map((i) => node(i, null, "card")).join("")}</div><input aria-label="시점 이동" type="range" min="0" max="${all.length - 1}" value="${all.indexOf(e)}" onchange="go(all[this.value].i,3)"></div>`,
-    '<small class="gold">현재 시점</small><h2>' +
-      e.title +
-      "</h2><p>" +
-      e.body +
-      "</p>" +
-      (power
-        ? "<small>아라키스 · 통치와 변천</small><h3>" + power + "</h3>"
-        : "") +
-      source() +
-      node(id, "선택한 사건 보기", "primary", 0) +
-      node(id, "세력별 연표 보기", "", 2),
+      '<div class="kinship dots"><div><h4>' + (scene.parent ? '혈연' : '세력 관계') + '</h4>' + familyTree(scene) +
+      '</div><div><h4>아라키스 통치권</h4><div class="rule-history">' +
+      (previous?.ruler ? '<div><small>이전</small>' + previous.ruler + '</div>' : '') +
+      '<div class="on"><small>선택 시점</small>' + ruleText + '</div></div>' + recordLink +
+      '</div></div><div class="divider"><label for="when">시점 이동</label><input id="when" type="range" min="0" max="' +
+      (all.length - 1) + '" value="' + all.indexOf(e) +
+      '" oninput="this.nextElementSibling.value=all[this.value].title" onchange="go(all[this.value].i,3)"><output for="when">' +
+      e.title + '</output><div class="grid">' + scene.events.map((i) => node(i, null, "card")).join("") +
+      '</div></div>',
+    '<small class="gold">현재 시점</small><h2>' + e.title + '</h2><p>' + e.body + '</p>' +
+      source() + node(id, "선택한 사건 보기", "primary", 0) + node(id, "세력별 연표 보기", "", 2),
   ];
 }
 const films = [
@@ -552,7 +496,8 @@ function movie(i) {
       b +
       "</p>" +
       ref(url, "비교 근거") +
-      node(n, "관련 시기 · " + records[n].title, "result", 0),
+      node(n, "관련 시기 · " + records[n].title, "result", 0) +
+      (i === 2 ? node(85, "원작 3권 · " + records[85].title, "result", 0) : ""),
   );
 }
 function settings() {
@@ -571,7 +516,7 @@ function settings() {
 }
 function progress(n) {
   cap = n;
-  localStorage.progress = n;
+  localStorage.setItem("dune-progress", String(n));
   go(-1);
 }
 function library(b) {
