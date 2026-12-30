@@ -1,0 +1,40 @@
+<!doctype html>
+<html lang="ko">
+  <meta charset="utf-8" /><meta
+    name="viewport"
+    content="width=device-width,initial-scale=1"
+  /><title>듄 연대기 · 제국의 역사</title
+  ><link rel="stylesheet" href="style.css" />
+  <body>
+    <header>
+      <button onclick="go(-1)" class="logo">
+        <svg
+          width="45"
+          height="40"
+          viewBox="0 0 52 40"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="1.6"
+        >
+          <circle cx="26" cy="19" r="17" />
+          <path d="M2 30L26 2 50 30ZM10 30L26 12 42 30M2 35H50" />
+          <circle cx="26" cy="24" r="3" fill="currentColor" /></svg
+        >듄 연대기
+      </button>
+      <nav id="tabs"></nav>
+      <button class="search" onclick="library()">
+        ⚲　사건·인물·작품 검색　 /</button
+      ><button id="limit" onclick="settings()"></button>
+    </header>
+    <main id="root"></main>
+    <footer>
+      듄 연대기　·　비공식 팬 아카이브　
+      <button onclick="library()">작품 색인과 출처 ↗</button>
+      <button onclick="share()">링크 복사</button>
+    </footer>
+    <dialog id="modal"></dialog>
+    <script src="books.js"></script>
+    <script src="events.js"></script>
+    <script src="app.js"></script>
+  </body>
+</html>
